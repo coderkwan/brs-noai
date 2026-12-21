@@ -4,7 +4,11 @@ import { signSession, safeEqual } from '@/lib/auth'
 const SESSION_MAX_AGE = 12 * 60 * 60 // 12 hours, in seconds
 
 export async function POST(request) {
-  const { username, password } = await request.json().catch(() => ({}))
+  const { username, password } = (await request.json().catch(() => null)) || {}
+
+  if (!process.env.AUTH_USERNAME || !process.env.AUTH_PASSWORD || !process.env.AUTH_SECRET) {
+    return NextResponse.json({ ok: false, error: "Staff login is not configured" }, { status: 503 })
+  }
 
   const okUser = safeEqual(username || '', process.env.AUTH_USERNAME || '')
   const okPass = safeEqual(password || '', process.env.AUTH_PASSWORD || '')

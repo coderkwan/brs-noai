@@ -148,9 +148,9 @@ export default function CheckoutPage() {
                   <p className="font-medium text-ink-950">{history.student.name}</p>
                   <p className="text-xs text-ink-400">{history.student.grade ? `Grade ${history.student.grade} · ` : ''}{history.student.id}</p>
                 </div>
-                {history.outstandingFines > 0 && (
+                {history.accruedLateFees > 0 && (
                   <span className="text-xs font-medium bg-amber-50 text-amber-600 border border-amber-100 px-3 py-1 rounded-full">
-                    R{history.outstandingFines.toFixed(2)} outstanding
+                    R{history.accruedLateFees.toFixed(2)} in accrued late fees
                   </span>
                 )}
               </div>

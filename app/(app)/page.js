@@ -53,8 +53,8 @@ export default function Dashboard() {
         <StatCard label="Available now" value={report ? report.totalAvailable : '—'} tone="good" />
         <StatCard label="Active rentals" value={report ? report.activeRentals : '—'} href="/rentals" hint="View list" />
         <StatCard label="Overdue" value={report ? report.overdueCount : '—'} tone={report?.overdueCount > 0 ? 'bad' : 'neutral'} />
-        <StatCard label="Fines collected" value={report ? `R${report.totalFinesCollected.toFixed(2)}` : '—'} />
-        <StatCard label="Fines outstanding" value={report ? `R${report.totalFinesOutstanding.toFixed(2)}` : '—'} tone={report?.totalFinesOutstanding > 0 ? 'warn' : 'neutral'} />
+        <StatCard label="Fees assessed on returns" value={report ? `R${report.returnedFees.toFixed(2)}` : '—'} />
+        <StatCard label="Late fees on active loans" value={report ? `R${report.accruedLateFees.toFixed(2)}` : '—'} tone={report?.accruedLateFees > 0 ? 'warn' : 'neutral'} />
       </div>
 
       {/* Quick actions */}
