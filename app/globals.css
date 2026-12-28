@@ -51,3 +51,42 @@ body :is(a, button, input, select, textarea):focus-visible {
   outline: 2px solid #967022;
   outline-offset: 2px;
 }
+
+.student-statement :is(th, td) {
+  padding: .65rem .45rem;
+  overflow-wrap: anywhere;
+}
+.student-statement tr > :is(th, td):nth-child(3) { width: 25%; }
+@page statement {
+  size: A4 landscape;
+  margin: 12mm;
+}
+@media print {
+  body:has(.student-statement) { background: white; page: statement; }
+  body:has(.student-statement) aside { display: none; }
+  body:has(.student-statement) > div { display: block; }
+  main:has(.student-statement), .student-statement {
+    max-width: none;
+    padding: 0;
+    border: 0;
+  }
+  .student-statement tr, .student-statement header { break-inside: avoid; }
+  .student-statement thead { display: table-header-group; }
+  .student-statement :is(th, td) { padding: 2mm; font-size: 9pt; }
+}
+
+.inventory-report :is(th,td) { padding: .65rem; vertical-align: top; }
+.inventory-report td > div { white-space: nowrap; }
+.inventory-report td:first-of-type > div { white-space: normal; }
+@media print {
+  body:has(.inventory-report) { background: white; page: statement; }
+  body:has(.inventory-report) aside { display: none; }
+  body:has(.inventory-report) > div { display: block; }
+  main:has(.inventory-report), .inventory-report { max-width: none; padding: 0; border: 0; }
+  .inventory-report dl { grid-template-columns: repeat(4,1fr); }
+  .inventory-report tr { break-inside: avoid; }
+  .inventory-report thead { display: table-header-group; }
+  .inventory-report td > div { white-space: normal; }
+  .inventory-report th { white-space: normal; }
+  .inventory-report :is(th,td) { overflow-wrap: anywhere; padding: 1mm; font-size: 8pt; }
+}

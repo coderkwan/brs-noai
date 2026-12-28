@@ -11,24 +11,25 @@ export const POST = api(async (request) => {
   if (!body) return Response.json({ ok:false, error:'Invalid request.' }, { status:400 })
   const { username, password } = body
 
-  if (!process.env.AUTH_USERNAME || !process.env.AUTH_PASSWORD || !process.env.AUTH_SECRET) {
-    return NextResponse.json({ ok: false, error: "Staff login is not configured" }, { status: 503 })
+  const { AUTH_PASSWORD: admin, AUTH_PRINCIPAL_PASSWORD: principal, AUTH_SECRET: secret } = process.env
+  if (!secret || (!admin && !principal)) {
+    return NextResponse.json({ ok: false, error: 'Staff login is not configured' }, { status: 503 })
   }
 
-  const okUser = safeEqual(username || '', process.env.AUTH_USERNAME || '')
-  const okPass = safeEqual(password || '', process.env.AUTH_PASSWORD || '')
-  if (process.env.NODE_ENV === 'production' && (process.env.AUTH_PASSWORD.length < 16 || process.env.AUTH_SECRET.length < 32)) {
+  const expected = username === 'admin' ? admin : username === 'principal' ? principal : undefined
+  const valid = Boolean(expected) && safeEqual(password, expected)
+  if (process.env.NODE_ENV === 'production' && (secret.length < 32 || (expected && expected.length < 16))) {
     return NextResponse.json({ ok:false, error:'Check production login configuration.' }, { status:503 })
   }
-  if (!await allowLogin(getClient(), okUser && okPass)) {
+  if (!await allowLogin(getClient(), valid)) {
     return NextResponse.json({ ok:false, error:'Too many attempts. Try again in one minute.' }, { status:429, headers:{'Retry-After':'60'} })
   }
-  if (!okUser || !okPass) {
+  if (!valid) {
     return NextResponse.json({ ok: false, error: 'Invalid username or password' }, { status: 401 })
   }
 
   const exp = Date.now() + SESSION_MAX_AGE * 1000
-  const token = await signSession({ u: username, exp }, process.env.AUTH_SECRET)
+  const token = await signSession({ u: username, exp }, secret)
 
   const res = NextResponse.json({ ok: true })
   res.cookies.set('brs_session', token, {

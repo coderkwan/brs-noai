@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react'
 import { readRecords } from '@/lib/client'
 
-function useRead(url, delay = 0) {
+export function useRead(url, delay = 0) {
   const [state,setState] = useState({})
   useEffect(() => {
     if (!url) return

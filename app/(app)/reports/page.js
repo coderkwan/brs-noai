@@ -1,5 +1,6 @@
 // app/reports/page.js
 'use client'
+import InventoryReport from './InventoryReport'
 import { readExport } from '@/lib/client'
 import { today } from '@/lib/rules.mjs'
 import { useState } from 'react'
@@ -49,37 +50,26 @@ function downloadPDF(win, title, columns, rows) {
 
 const REPORTS = [
   {
-    id: 'inventory',
-    title: 'Inventory',
-    desc: 'All books and current stock levels',
-    columns: ['ISBN', 'Title', 'Author', 'Edition', 'Quantity', 'Available'],
-    async rows() {
-      const books = await readExport('/api/inventory?summary=1')
-      if (!books) return
-      return books.map(b => [b.isbn, b.title, b.author, b.edition, b.quantity, b.available])
-    },
-  },
-  {
     id: 'students',
     title: 'Students',
     desc: 'Registered students',
-    columns: ['ID', 'Name', 'Grade'],
+    columns: ['PIN', 'Name', 'Student ID', 'Parent phone', 'Grade'],
     async rows() {
       const students = await readExport('/api/students')
       if (!students) return
-      return students.map(s => [s.id, s.name, s.grade || ''])
+      return students.map(s => [s.id, s.name, s.studentNumber || '', s.parentPhone || '', s.grade || ''])
     },
   },
   {
     id: 'rentals',
     title: 'Rentals',
     desc: 'Every checkout, on loan or returned',
-    columns: ['Student', 'Book', 'Checkout date', 'Due date', 'Return date', 'Status', 'Late fee', 'Damage fee'],
+    columns: ['Student', 'PIN', 'Book', 'ISBN', 'Copy code', 'Issued by', 'Issue date and time', 'Due date', 'Return date', 'Status', 'Late fee', 'Damage fee'],
     async rows() {
       const rentals = await readExport('/api/rentals?all=1')
       if (!rentals) return
       return rentals.map(r => [
-        r.student?.name, r.book?.title, r.checkoutDate, r.dueDate,
+        r.student?.name, r.studentId, r.book?.title, r.book?.isbn, r.copyCode, r.issuedBy || 'Unknown', r.checkoutDate, r.dueDate,
         r.returnDate || '', r.status, r.lateFee.toFixed(2), r.damageFee.toFixed(2),
       ])
     },
@@ -124,13 +114,14 @@ export default function ReportsPage() {
   }
 
   return (
-    <div className="space-y-8">
-      <div>
+    <div className="space-y-8 print:space-y-0">
+      <div className="print:hidden">
         <h1 className="text-2xl font-semibold text-ink-950 tracking-tight">Reports</h1>
         <p className="text-ink-400 text-sm mt-1">Generate a report and download it as a CSV or PDF file.</p>
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
+      <InventoryReport downloadCSV={downloadCSV} />
+      <div className="grid grid-cols-2 gap-4 print:hidden">
         {REPORTS.map(report => (
           <div key={report.id} className="bg-white border border-ink-100 p-5 flex items-start justify-between gap-4">
             <div>

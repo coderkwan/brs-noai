@@ -14,13 +14,14 @@ export default async function BookPage({ params, searchParams }) {
   const book = await db.bookDetails(id,page)
   if (!book || (page>1 && !book.copies.length)) notFound()
 
+  const settings = await db.getSettings()
   const available = book.available
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link href="/inventory" className="text-sm text-forest-700 hover:underline">← Back to inventory</Link>
         <BookActions id={id} title={book.title} isbn={book.isbn} author={book.author}
-          edition={book.edition} quantity={book.quantity} />
+          department={book.department} bookPrice={book.bookPrice} edition={book.edition} quantity={book.quantity} />
       </div>
       <header>
         <h1 className="text-2xl font-semibold text-ink-950 tracking-tight">{book.title}</h1>
@@ -29,8 +30,10 @@ export default async function BookPage({ params, searchParams }) {
       <dl className="grid grid-cols-2 lg:grid-cols-4 gap-5 bg-white border border-ink-100 rounded-2xl p-5 text-sm">
         {[
           ['ISBN', book.isbn],
+          ['Department', book.department || '—'],
           ['Edition', book.edition || '—'],
-          ['Rental price', `R${book.rentalPrice.toFixed(2)}`],
+          ['Book price', book.bookPrice == null ? '—' : `R${book.bookPrice.toFixed(2)}`],
+          ['Rental price', `R${settings.rental.toFixed(2)}`],
           ['Available', `${available} of ${book.quantity}`],
         ].map(([label, value]) => (
           <div key={label}>

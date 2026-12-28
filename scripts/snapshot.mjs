@@ -4,10 +4,11 @@ import { connect, setup } from '../lib/turso.mjs'
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 
-const tables = ['students','books','copies','rentals']
+const tables = ['students','books','copies','rentals','settings']
 
 export async function snapshot(client) {
-  const results = await client.batch(tables.map(table => 'SELECT * FROM '+table+' ORDER BY 1'), 'read')
+  const hasSettings = (await client.execute("SELECT name FROM sqlite_master WHERE name='settings'")).rows.length
+  const results = await client.batch((hasSettings ? tables : tables.slice(0,-1)).map(table => 'SELECT * FROM '+table+' ORDER BY 1'), 'read')
   return results.map(({columns,rows}) => ({columns, values:rows.map(row => columns.map(key => row[key]))}))
 }
 
@@ -29,6 +30,14 @@ export async function restore(client,data) {
     throw Error('Recovery requires a new empty database')
   await setup(client)
   const schema = await snapshot(client)
+  if (data.length === 4) data = [...data, schema[4]]
+  // Older snapshots may lack optional fields added by setup.
+  data = data.map((record, i) => {
+    const optional = { students: ['studentNumber', 'parentPhone', 'grade'], books: ['bookPrice', 'department'], rentals: ['issuedBy', 'terms'] }
+    const missing = (optional[tables[i]] || []).filter(key => !record.columns.includes(key))
+    if (!missing.length) return record
+    return { columns: [...record.columns, ...missing], values: record.values.map(row => [...row, ...missing.map(() => null)]) }
+  })
   const statements = []
   for (const [i,table] of tables.entries()) {
     const {columns,values} = data[i]
@@ -64,7 +73,7 @@ async function main() {
   const target = remote ? connect(process.env.RECOVERY_URL,process.env.RECOVERY_TOKEN) : createClient({url:'file::memory:'})
   try {
     await restore(target,data)
-    console.log(remote?'Restored and verified':'Verified in memory',file,Object.fromEntries(tables.map((t,i)=>[t,data[i].values.length])))
+    console.log(remote?'Restored and verified':'Verified in memory',file,Object.fromEntries(tables.map((t,i)=>[t,data[i]?.values.length ?? 0])))
   } finally { target.close() }
 }
 if (import.meta.url===pathToFileURL(process.argv[1]).href) main().catch(e=>{

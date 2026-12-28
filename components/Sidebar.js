@@ -8,12 +8,14 @@ const LINKS = [
   ['/', 'Dashboard'],
   ['/inventory', 'Inventory'],
   ['/checkout', 'Checkout'],
+  ['/rentals', 'Issued books'],
   ['/returns', 'Returns'],
   ['/students', 'Students'],
   ['/reports', 'Reports'],
+  ['/settings', 'Settings'],
 ]
 
-export default function Sidebar() {
+export default function Sidebar({ username }) {
   const pathname = usePathname()
   const router = useRouter()
 
@@ -52,6 +54,7 @@ export default function Sidebar() {
       </nav>
 
       <div className="px-3 py-4 border-t border-ink-100">
+        <p className="px-3 text-sm text-ink-600">Signed in as {username}</p>
         <button
           onClick={signOut}
           className="w-full text-left px-3 py-2 text-sm text-ink-600 hover:text-rose-600 hover:bg-rose-50 rounded-md transition-colors">

@@ -100,7 +100,7 @@ export default function ReturnsPage() {
           {/* Fee reference */}
           <div className="bg-white border border-ink-100 rounded-2xl p-5">
             <p className="text-xs font-medium text-ink-600 uppercase tracking-widest mb-3">Late fee</p>
-            <p className="text-sm text-ink-600">Books are due 2 weeks after checkout. R10.00 for each week overdue (part of a week counts as a full week).</p>
+            <p className="text-sm text-ink-600">Each started week overdue is charged at the rate set when the book was issued. <a href="/settings" className="underline">View current settings</a></p>
           </div>
         </div>
 

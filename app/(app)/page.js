@@ -54,7 +54,7 @@ export default function Dashboard() {
       <div className="grid grid-cols-3 gap-4">
         <StatCard label="Total books" value={report ? report.totalBooks : '—'} />
         <StatCard label="Available now" value={report ? report.totalAvailable : '—'} tone="good" />
-        <StatCard label="Active rentals" value={report ? report.activeRentals : '—'} href="/rentals" hint="View list" />
+        <StatCard label="Active rentals" value={report ? report.activeRentals : '—'} href="/rentals?active=1" hint="View list" />
         <StatCard label="Overdue" value={report ? report.overdueCount : '—'} tone={report?.overdueCount > 0 ? 'bad' : 'neutral'} />
         <StatCard label="Fees assessed on returns" value={report ? `R${report.returnedFees.toFixed(2)}` : '—'} />
         <StatCard label="Late fees on active loans" value={report ? `R${report.accruedLateFees.toFixed(2)}` : '—'} tone={report?.accruedLateFees > 0 ? 'warn' : 'neutral'} />

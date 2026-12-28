@@ -1,3 +1,4 @@
+import {gradeGroups} from '../lib/grades.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createClient } from '@libsql/client'
@@ -16,14 +17,26 @@ test('search, stable pages, copy scans and overdue totals across page boundaries
   const store=online(db)
   await db.batch([
     `WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM n WHERE i<5000)
-      INSERT INTO students SELECT printf('%05d',i),'Student '||i FROM n`,
-    "INSERT INTO books SELECT id,id,'Title '||id,'Author','1',20 FROM students LIMIT 250",
+      INSERT INTO students(id,name) SELECT printf('%05d',i),'Student '||i FROM n`,
+    "INSERT INTO books(id,isbn,title,author,edition,rentalPrice,bookPrice) SELECT id,id,'Title '||id,'Author','1',20,NULL FROM students LIMIT 250",
     "INSERT INTO copies SELECT 'QR-'||id,id,'Good','out' FROM books",
     {sql:`INSERT INTO rentals(id,copyCode,bookId,studentId,checkoutDate,dueDate,checkoutCondition,status)
        SELECT id,'QR-'||id,id,'00001',?,?,'Good','active' FROM books`,args:[addDays(today(),-22),addDays(today(),-8)]}
   ],'write')
   assert.equal(options('page=-1&size=50000').page,1)
   assert.equal(options('size=50000').size,200)
+  await db.execute(`UPDATE students SET grade=CASE
+    WHEN id<='00020' THEN '11a' WHEN id<='00030' THEN '11 B'
+    WHEN id='00031' THEN '9' WHEN id='00032' THEN '' END`)
+  const groups=gradeGroups(await store.gradeCounts())
+  assert.deepEqual(groups.map(g=>[g.grade,g.count]),[['9',1],['11',30],['',4969]])
+  assert.deepEqual(groups[1].classes,[['11A',20],['11B',10]])
+  const gradePage=await store.studentPage({...options('page=2'),grade:'11'})
+  assert.equal(gradePage.total,30)
+  assert.equal(gradePage.items.length,5)
+  assert.equal((await store.studentPage({...options('q=student'),grade:'11',section:'11B'})).total,10)
+  assert.equal((await store.studentPage({...options('q=00031'),grade:'11'})).total,0)
+  assert.equal((await store.studentPage({...options(''),grade:''})).total,4969)
   const first=await store.studentPage(options(''))
   assert.equal(first.total,5000)
   assert.equal(first.items.length,25)

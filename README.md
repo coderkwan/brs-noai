@@ -2,16 +2,20 @@
 **LITW-298** · Next.js + Claude Agent
 
 
+## Rental settings
+
+Both staff accounts can set grade deadlines, default loan days, rental fees, weekly late fees and damage charges under Settings. A deadline for 11 also covers 11A unless 11A has its own date. An expired deadline blocks new issues for that grade until changed or removed. Save with the outstanding books option to reschedule active loans using current student grades. Returned loans and existing fee rates stay unchanged. Earlier loans use the original fee defaults.
+
 ## Turso production setup
 
 1. Use Node 24. Create a dedicated empty database in https://app.turso.tech/ and generate a database token with write access.
-2. Set TURSO_DATABASE_URL (libsql://…turso.io) and TURSO_AUTH_TOKEN in .env.local and on the hosting server. Keep them server-side. Set AUTH_USERNAME and use a unique AUTH_PASSWORD (16+ characters) and random AUTH_SECRET (32+ characters) for production. Keep all five variables private.
+2. Set TURSO_DATABASE_URL (libsql://…turso.io) and TURSO_AUTH_TOKEN in .env.local and on the hosting server. Keep them server-side. The two usernames have equal access. Set AUTH_PASSWORD for admin and AUTH_PRINCIPAL_PASSWORD for principal. Use distinct passwords of at least 16 characters and a random AUTH_SECRET of at least 32 characters. An unset password disables that account. AUTH_USERNAME is no longer used. Keep all credentials private.
 3. Run `npm run db:setup` from the project root. Check the reported counts. Running setup again preserves records. No demo records or local files are imported.
 4. Restart Next.js. Test checkout and return with fictitious records on a separate test database before launch. Verify the production connection and configure cloud backups before entering student records.
 
 Production requires Turso. Development uses data.json only if both Turso settings are absent.
 Online student records with rental history cannot be deleted. Each inventory batch supports up to 5,000 copies.
-Run setup before deploying to existing databases too. Staff login requires the login_limit table.
+Run setup before deploying to existing databases too. It stores settings and per-loan terms. It adds studentNumber, parentPhone and grade to students, issuedBy to rentals and bookPrice and department to books. Book prices are optional and independent of rental fees. Earlier loans retain an unknown issuer. Staff login requires the login_limit table.
 Ten failures in a one-minute window block all new logins for the remainder of the window. Existing sessions continue.
 Dates use Africa/Mbabane. After a connection error, reload and check the student history and copy status before repeating a transaction.
 
@@ -24,7 +28,7 @@ Check sign-in, student creation, inventory, QR labels, checkout, return, totals 
 
 ## Turso backup and recovery
 
-1. Run `npm run db:backup` on a trusted workstation before opening, at breaks and after closing. This reads the four business tables together, encrypts a .brs snapshot under backups/ and tests a restore in memory. Confirm the verification message and counts.
+1. Run `npm run db:backup` on a trusted workstation before opening, at breaks and after closing. This reads the business tables and settings together, encrypts a .brs snapshot under backups/ and tests a restore in memory. Confirm the verification message and counts.
 2. Store .backup-key.local in the school password manager separately from the encrypted files. Keep an off-device copy of each snapshot. Losing the key makes recovery impossible. Set BRS_KEY_FILE to use a key outside this directory.
 3. Run `npm run db:verify -- backups/FILE.brs` to repeat the in-memory restore. Use the actual filename. Backups are manual and cover business records only. This tool reads the entire dataset in one batch. If it exceeds service limits, use provider recovery and investigate immediately.
 4. For recovery, pause writes, keep the original database intact and create a new empty Turso database. Supply RECOVERY_URL and RECOVERY_TOKEN in the shell, then run `npm run db:restore -- backups/FILE.brs`. The command refuses an occupied database and compares the restored rows to the snapshot. Clear the recovery variables after use.
