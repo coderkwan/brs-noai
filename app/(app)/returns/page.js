@@ -37,7 +37,7 @@ export default function ReturnsPage() {
     <div className="space-y-8">
       <div>
         <h1 className="text-2xl font-semibold text-ink-950 tracking-tight">Returns</h1>
-        <p className="text-ink-400 text-sm mt-1">Check in books and calculate damage and late fees.</p>
+        <p className="text-ink-400 text-sm mt-1">Books are free. Check in a book to remove its overdue book price. Any late fees remain.</p>
       </div>
 
       <div className="grid grid-cols-[380px_1fr] gap-8 items-start">
@@ -53,9 +53,7 @@ export default function ReturnsPage() {
                     <p className="font-medium">✓ "{result.book.title}" returned by {result.student.name}</p>
                     <p className="mt-1 text-xs">
                       {result.overdueDays > 0 && `Late ${result.overdueDays} day(s): R${result.lateFee.toFixed(2)}`}
-                      {result.overdueDays > 0 && result.damageFee > 0 && ' · '}
-                      {result.damageFee > 0 && `Damage fee: R${result.damageFee.toFixed(2)}`}
-                      {result.totalFee === 0 && 'No fines — returned on time in good condition.'}
+                      {result.totalFee === 0 && 'No charge.'}
                       {result.totalFee > 0 && ` · Total: R${result.totalFee.toFixed(2)}`}
                     </p>
                   </>
@@ -100,24 +98,24 @@ export default function ReturnsPage() {
           {/* Fee reference */}
           <div className="bg-white border border-ink-100 rounded-2xl p-5">
             <p className="text-xs font-medium text-ink-600 uppercase tracking-widest mb-3">Late fee</p>
-            <p className="text-sm text-ink-600">Each started week overdue is charged at the rate set when the book was issued. <a href="/settings" className="underline">View current settings</a></p>
+            <p className="text-sm text-ink-600">Each started week overdue is charged at the rate set when the book was issued. While overdue, the book price is added to the late fee. Returning the book removes the price. <a href="/settings" className="underline">View current settings</a></p>
           </div>
         </div>
 
-        {/* Active rentals table */}
-        <div className="bg-white border border-ink-100 rounded-2xl overflow-hidden">
+        {/* Books due back table */}
+        <div className="bg-white border border-ink-100 rounded-2xl overflow-x-auto">
           <div className="px-5 py-3 border-b border-ink-50 bg-ink-50 flex items-center justify-between">
-            <p className="text-xs font-medium text-ink-600 uppercase tracking-widest">Active rentals</p>
+            <p className="text-xs font-medium text-ink-600 uppercase tracking-widest">Books due back</p>
 
           </div>
           <Controls list={list} placeholder="Search student, title or copy code" disabled={loading} />
           {!list.data ? null : rentals.length === 0 ? (
-            <p className="text-sm text-ink-400 text-center py-12">No matching active rentals.</p>
+            <p className="text-sm text-ink-400 text-center py-12">No matching books due back.</p>
           ) : (
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-ink-50">
-                  {['Rental ID', 'QR code', 'Student', 'Book', 'Due', 'Status'].map(h => (
+                  {['QR code', 'Student', 'Book', 'Due', 'Status', 'Current charge'].map(h => (
                     <th key={h} className="text-left px-5 py-2 text-xs text-ink-400 font-medium">{h}</th>
                   ))}
                 </tr>
@@ -131,7 +129,6 @@ export default function ReturnsPage() {
                       onClick={() => !loading && setCode(r.copyCode)}
                       className={`cursor-pointer hover:bg-ink-50 transition-colors ${code === r.copyCode ? 'bg-forest-50' : ''}`}
                     >
-                      <td className="px-5 py-3 font-mono text-xs text-ink-600">{r.id}</td>
                       <td className="px-5 py-3 font-mono text-xs text-ink-600">{r.copyCode}</td>
                       <td className="px-5 py-3 text-ink-950">{r.student?.name}</td>
                       <td className="px-5 py-3 text-ink-600">{r.book?.title}</td>
@@ -141,6 +138,10 @@ export default function ReturnsPage() {
                           ? <span className="text-xs font-medium bg-rose-50 text-rose-600 px-2 py-0.5 rounded-full">{r.overdueDays}d overdue</span>
                           : <span className="text-xs font-medium bg-forest-50 text-forest-700 px-2 py-0.5 rounded-full">On time</span>
                         }
+                      </td>
+                      <td className="px-4 py-3 text-xs">
+                        R{r.amount.toFixed(2)}
+                        {r.missingPrice && <a href={`/inventory/${encodeURIComponent(r.bookId)}`} onClick={e=>e.stopPropagation()} className="block underline">Add missing price</a>}
                       </td>
                     </tr>
                   )

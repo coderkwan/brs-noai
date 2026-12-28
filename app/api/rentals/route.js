@@ -1,3 +1,5 @@
+import { loanCharges } from '@/lib/statement.mjs'
+import { today } from '@/lib/rules.mjs'
 import { pageOptions } from '@/lib/pages.mjs'
 import { api } from '@/lib/api'
 import { checkApiSession } from '@/lib/guard'
@@ -9,5 +11,7 @@ export const GET = api(async (request) => {
   const db = await getDatabase()
   const { searchParams } = new URL(request.url)
   const options = pageOptions(searchParams)
-  return Response.json(await db.rentalPage(options))
+  const result = await db.rentalPage(options)
+  const date = today()
+  return Response.json({...result,items:result.items.map(row=>loanCharges(row,date))})
 })

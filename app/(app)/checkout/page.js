@@ -86,7 +86,7 @@ export default function CheckoutPage() {
     <div className="space-y-8 print:space-y-0">
       <div className="print:hidden">
         <h1 className="text-2xl font-semibold text-ink-950 tracking-tight">Checkout</h1>
-        <p className="text-ink-400 text-sm mt-1">Select a student to see the due date and rental fee for a new checkout.</p>
+        <p className="text-ink-400 text-sm mt-1">Books are issued free. Select a student to see their return deadline.</p>
       </div>
 
       <div className="grid print:!block xl:grid-cols-[350px_minmax(0,1fr)] gap-8 items-start">
@@ -198,7 +198,7 @@ export default function CheckoutPage() {
                   onChange={value=>setQueue(queue.map(c=>c===item ? {...c,condition:value} : c))} />
               </li>)}
             </ul>}
-            {history && codes.length > 0 && <p className="text-sm">Rental total {money(history.rentalFee * codes.length)} · Returnable books due {history.nextDueDate}</p>}
+            {history && codes.length > 0 && <p className="text-sm">Returnable books due {history.nextDueDate}</p>}
             <button
               type="submit"
               disabled={loading || !studentId || !codes.length}
@@ -214,12 +214,12 @@ export default function CheckoutPage() {
           {studentId && !history && <p role="status">{busy ? 'Loading statement…' : 'Statement unavailable.'}</p>}
           {!studentId && (
             <div className="bg-ink-50 border border-ink-100 rounded-2xl p-8 text-center">
-              <p className="text-sm text-ink-400">Select a student to see their rental history.</p>
+              <p className="text-sm text-ink-400">Select a student to see their book history.</p>
             </div>
           )}
           {history && <>
             <div className="flex flex-wrap justify-between gap-3 mb-4 text-sm print:hidden">
-              <p>New checkout · {money(history.rentalFee)} · Returnable books due {history.nextDueDate}
+              <p>Returnable books due {history.nextDueDate}
                 {history.expired && <a className="text-rose-600 underline" href="/settings"> · Update expired deadline</a>}
               </p>
               <a href={`/students/${encodeURIComponent(studentId)}`} className="font-medium text-forest-700 underline">View / print statement</a>
@@ -232,7 +232,6 @@ export default function CheckoutPage() {
   )
 }
 
-const money = value => value == null ? '—' : `R${value.toFixed(2)}`
 
 function ConditionSelect({code,value,disabled,onChange}) {
   return (

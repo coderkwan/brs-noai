@@ -14,7 +14,6 @@ export default async function BookPage({ params, searchParams }) {
   const book = await db.bookDetails(id,page)
   if (!book || (page>1 && !book.copies.length)) notFound()
 
-  const settings = await db.getSettings()
   const available = book.available
   return (
     <div className="space-y-6">
@@ -34,7 +33,6 @@ export default async function BookPage({ params, searchParams }) {
           ['Edition', book.edition || '—'],
           ['Returnable', book.returnable === 0 ? 'No' : 'Yes'],
           ['Book price', book.bookPrice == null ? '—' : `R${book.bookPrice.toFixed(2)}`],
-          ['Rental price', `R${settings.rental.toFixed(2)}`],
           ['Available', `${available} of ${book.quantity}`],
         ].map(([label, value]) => (
           <div key={label}>

@@ -27,7 +27,7 @@ test('inventory counts repeated returns, active loans, overdue value and assesse
   const report=await db.inventoryReport()
   assert.deepEqual(report.totals,{
     quantity:3,available:1,kept:0,issued:4,returned:2,out:2,overdue:1,unpriced:1,
-    stockValue:200.50,outValue:100.25,overdueValue:100.25,rental:80,late:20,accrued:20,damage:40,charges:160
+    stockValue:200.50,outValue:100.25,overdueValue:100.25,replacement:100.25,late:20,accrued:20,charges:140.25
   })
   assert.equal(report.items[1].stockValue,null)
   assert.equal(report.items[0].returned,2)
@@ -49,6 +49,6 @@ test('one table per ISBN even with different formatting and prices',()=>{
   assert.equal(first.issued,2)
   assert.equal(first.stockValue,70)
   assert.equal(first.bookPrice,null)
-  assert.equal(first.charges,35)
+  assert.equal(first.charges,0)
   assert.equal(report.totals.stockValue,120)
 })

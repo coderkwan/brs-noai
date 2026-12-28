@@ -11,5 +11,6 @@ export const PUT = api(async request => {
   const error = settingsError(body?.config, apply)
   if (error) return Response.json({ok:false,error}, {status:400})
   const db = await getDatabase()
-  return Response.json(await db.saveSettings(body.config,apply))
+  const {days,weekly,deadlines} = body.config
+  return Response.json(await db.saveSettings({days,weekly,deadlines},apply))
 })

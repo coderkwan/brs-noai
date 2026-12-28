@@ -1,8 +1,8 @@
 import './globals.css'
 
 export const metadata = {
-  title: 'Manzini Central High School — Bookshop Rental System',
-  description: 'School textbook rental management',
+  title: 'Manzini Central High School — School Book System',
+  description: 'School textbook management',
 }
 
 export default function RootLayout({ children }) {

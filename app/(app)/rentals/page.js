@@ -53,12 +53,12 @@ export default function RentalsPage() {
                       <summary className="cursor-pointer text-forest-700">Details</summary>
                       <p>ISBN {r.book?.isbn}</p>
                       <p>Issued in {r.checkoutCondition} condition</p>
+                      {r.status === 'active' && r.overdueDays > 0 && <p>Book price {r.missingPrice ? 'missing' : 'R'+r.replacement.toFixed(2)} · Late fee R{r.late.toFixed(2)}</p>}
                       {r.returnDate && <>
                         <p>Returned in {r.returnCondition} condition</p>
                         <p>Late fee R{r.lateFee.toFixed(2)}</p>
-                        <p>Damage fee R{r.damageFee.toFixed(2)}</p>
                       </>}
-                      <p className="break-all">Rental ID {r.id}</p>
+                      <p className="break-all">Issue ID {r.id}</p>
                     </details>
                   </td>
                   <td className="px-4 py-3">{r.issuedBy || 'Unknown'}</td>

@@ -61,16 +61,16 @@ const REPORTS = [
     },
   },
   {
-    id: 'rentals',
-    title: 'Rentals',
+    id: 'issued-books',
+    title: 'Issued books',
     desc: 'Every checkout, on loan or returned',
-    columns: ['Student', 'PIN', 'Book', 'ISBN', 'Copy code', 'Issued by', 'Issue date and time', 'Due date', 'Return date', 'Status', 'Late fee', 'Damage fee'],
+    columns: ['Student', 'PIN', 'Book', 'ISBN', 'Copy code', 'Issued by', 'Issue date and time', 'Due date', 'Return date', 'Status', 'Late fee', 'Replacement charge'],
     async rows() {
       const rentals = await readExport('/api/rentals?all=1')
       if (!rentals) return
       return rentals.map(r => [
         r.student?.name, r.studentId, r.book?.title, r.book?.isbn, r.copyCode, r.issuedBy || 'Unknown', r.checkoutDate, r.dueDate,
-        r.returnDate || '', r.requiresReturn === 0 ? 'No return required' : r.status, r.lateFee.toFixed(2), r.damageFee.toFixed(2),
+        r.returnDate || '', r.requiresReturn === 0 ? 'No return required' : r.status, r.late.toFixed(2), r.missingPrice ? 'Price missing' : r.replacement.toFixed(2),
       ])
     },
   },
@@ -78,12 +78,12 @@ const REPORTS = [
     id: 'overdue',
     title: 'Overdue',
     desc: 'Books currently overdue',
-    columns: ['Student', 'Book', 'Due date', 'Days overdue', 'Fine accrued'],
+    columns: ['Student', 'Book', 'Due date', 'Days overdue', 'Charge (R)'],
     async rows() {
       const report = await readExport('/api/rentals?overdue=1')
       if (!report) return
       return report.map(r => [
-        r.student?.name, r.book?.title, r.dueDate, r.overdueDays, r.fineAccrued.toFixed(2),
+        r.student?.name, r.book?.title, r.dueDate, r.overdueDays, r.missingPrice ? r.amount.toFixed(2)+' + missing price' : r.amount.toFixed(2),
       ])
     },
   },

@@ -1,14 +1,14 @@
-# BRS — Bookshop Rental System
+# BRS — School Book System
 **LITW-298** · Next.js + Claude Agent
 
 
 ## Returnable books
 
-Returnable defaults to Yes. Set it to No on a title for copies students keep. The choice is recorded at issue. These copies remain unavailable, appear in issue history, and carry the normal rental fee, with no return deadline or penalties. In storage, an active issue with requiresReturn=0 reserves its copy and ISBN. Turso uses an empty due date for these rows because its dueDate column is non-nullable.
+Returnable defaults to Yes. Set it to No on a title for copies students keep. The choice is recorded at issue. These copies remain unavailable, appear in issue history, and have no return deadline or charges. In storage, an active issue with requiresReturn=0 reserves its copy and ISBN. Turso uses an empty due date for these rows because its dueDate column is non-nullable.
 
-## Rental settings
+## Issue settings
 
-Both staff accounts can set grade deadlines, default loan days, rental fees, weekly late fees and damage charges under Settings. A deadline for 11 also covers 11A unless 11A has its own date. An expired deadline blocks new issues for that grade until changed or removed. Save with the outstanding books option to reschedule active loans using current student grades. Returned loans and existing fee rates stay unchanged. Earlier loans use the original fee defaults.
+Both staff accounts can set grade deadlines, default loan days and weekly late fees under Settings. A deadline for 11 also covers 11A unless 11A has its own date. An expired deadline blocks new issues for that grade until changed or removed. Save with the outstanding books option to reschedule active loans using current student grades. Returned loans and existing fee rates stay unchanged. Earlier loans use the original fee defaults.
 
 ## Turso production setup
 
@@ -18,8 +18,8 @@ Both staff accounts can set grade deadlines, default loan days, rental fees, wee
 4. Restart Next.js. Test checkout and return with fictitious records on a separate test database before launch. Verify the production connection and configure cloud backups before entering student records.
 
 Production requires Turso. Development uses data.json only if both Turso settings are absent.
-Online student records with rental history cannot be deleted. Each inventory batch supports up to 5,000 copies.
-Run setup before deploying to existing databases too. It stores settings and per-loan terms. It adds studentNumber, parentPhone and grade to students, issuedBy to rentals and bookPrice and department to books. Book prices are optional and independent of rental fees. Earlier loans retain an unknown issuer. Staff login requires the login_limit table.
+Online student records with issue history cannot be deleted. Each inventory batch supports up to 5,000 copies.
+Run setup before deploying to existing databases too. It stores settings and per-loan terms. It adds studentNumber, parentPhone and grade to students, issuedBy to rentals and bookPrice and department to books. Books are issued free. Once a returnable book is overdue, the current inventory price is owed automatically in addition to late fees. A subsequent check-in clears that charge and applies only late fees. Older issue and damage fees are ignored. Conditions are tracked for inventory only. Earlier loans retain an unknown issuer. Staff login requires the login_limit table.
 Ten failures in a one-minute window block all new logins for the remainder of the window. Existing sessions continue.
 Dates use Africa/Mbabane. After a connection error, reload and check the student history and copy status before repeating a transaction.
 
@@ -62,7 +62,7 @@ Run `npm test` for a recovery rehearsal in an isolated temporary directory.
 ## Search, scans and performance
 
 Run `npm run db:setup` when upgrading an existing database to install the indexes.
-Student, inventory and rental list endpoints return `{items,total}`. Use `page` (starts at 1), `size` (default 25, maximum 200) and `q` (search). Student history adds student details and the outstanding late fee total across all pages. Book details show 24 copies per page.
+Student, inventory and issue list endpoints return `{items,total}`. Use `page` (starts at 1), `size` (default 25, maximum 200) and `q` (search). Student history adds student details and the outstanding late fee total across all pages. Book details show 24 copies per page.
 
 Use a keyboard-style barcode or QR scanner in the copy field. Copy codes are case-sensitive and must identify an individual copy. ISBN identifies a title. Checkout and returns recheck availability on submission. The preview is informational.
 

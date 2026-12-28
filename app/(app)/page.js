@@ -28,7 +28,7 @@ function StatCard({ label, value, tone = 'neutral', href, hint }) {
 
 const NAV = [
   { href: '/inventory', title: 'Inventory', desc: 'Add books and search stock', icon: '📚' },
-  { href: '/checkout', title: 'Checkout', desc: 'Rent a book to a student', icon: '🛍️' },
+  { href: '/checkout', title: 'Checkout', desc: 'Issue books to a student', icon: '🛍️' },
   { href: '/returns', title: 'Returns', desc: 'Check in books and fines', icon: '↩️' },
   { href: '/students', title: 'Students', desc: 'Add, edit, and remove students', icon: '👥' },
 ]
@@ -45,7 +45,7 @@ export default function Dashboard() {
       {/* Masthead */}
       <div>
         <h1 className="text-4xl font-semibold text-ink-950 tracking-tight">Dashboard</h1>
-        <p className="text-sm text-ink-400 mt-2">Overview of your bookshop rental system</p>
+        <p className="text-sm text-ink-400 mt-2">School book inventory and returns</p>
       </div>
 
       {report === null && <p role="status">Loading totals…</p>}
@@ -54,9 +54,10 @@ export default function Dashboard() {
       <div className="grid grid-cols-3 gap-4">
         <StatCard label="Total books" value={report ? report.totalBooks : '—'} />
         <StatCard label="Available now" value={report ? report.totalAvailable : '—'} tone="good" />
-        <StatCard label="Active rentals" value={report ? report.activeRentals : '—'} href="/rentals?active=1" hint="View list" />
+        <StatCard label="Books due back" value={report ? report.activeRentals : '—'} href="/rentals?active=1" hint="View list" />
         <StatCard label="Overdue" value={report ? report.overdueCount : '—'} tone={report?.overdueCount > 0 ? 'bad' : 'neutral'} />
-        <StatCard label="Fees assessed on returns" value={report ? `R${report.returnedFees.toFixed(2)}` : '—'} />
+        <StatCard label="Late fees on returned books" value={report ? `R${report.returnedFees.toFixed(2)}` : '—'} />
+        <StatCard label="Unreturned book charges" value={report ? `R${report.replacementFees.toFixed(2)}` : '—'} />
         <StatCard label="Late fees on active loans" value={report ? `R${report.accruedLateFees.toFixed(2)}` : '—'} tone={report?.accruedLateFees > 0 ? 'warn' : 'neutral'} />
       </div>
 
@@ -85,7 +86,7 @@ export default function Dashboard() {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-ink-50">
-                {['Student', 'Book', 'Due date', 'Days overdue', 'Fine accrued'].map(h => (
+                {['Student', 'Book', 'Due date', 'Days overdue', 'Charge (R)'].map(h => (
                   <th key={h} className="text-left px-5 py-2 text-xs text-ink-400 font-medium">{h}</th>
                 ))}
               </tr>

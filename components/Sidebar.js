@@ -35,7 +35,7 @@ export default function Sidebar({ username }) {
         <Image src="/logo.png" alt="Manzini Central High School logo" width={36} height={36} className="rounded-md shrink-0" priority />
         <div>
           <p className="font-semibold text-sm tracking-tight text-ink-950">Manzini Central High School</p>
-          <p className="text-xs text-ink-400">Bookshop Rental System</p>
+          <p className="text-xs text-ink-400">School Book System</p>
         </div>
       </div>
 

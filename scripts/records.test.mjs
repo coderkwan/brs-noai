@@ -52,7 +52,7 @@ test('checkout, backup, return and offline recovery', async t => {
   assert.equal(restarted.studentHistory(loan.studentId).accruedLateFees, 20)
   assert.equal(restarted.generateReport().accruedLateFees, 20)
   assert.ok(restarted.checkinBook({ code: loan.code, returnCondition: 'Fair' }).ok)
-  assert.equal(restarted.generateReport().returnedFees, 40)
+  assert.equal(restarted.generateReport().returnedFees, 20)
   assert.equal(restarted.generateReport().accruedLateFees, 0)
   assert.ok(restarted.checkoutBook({...loan,code:'EJ-02'}).ok)
   const returned = read()

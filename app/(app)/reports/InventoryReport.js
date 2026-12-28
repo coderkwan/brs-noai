@@ -12,10 +12,10 @@ const values = {
   overdueValue:'Missing value',unpriced:'Unpriced copies'
 }
 const charges = {
-  isbn:'ISBN',title:'Title',rental:'Rental fees',late:'Late fees on returns',
-  accrued:'Accrued late fees',damage:'Damage fees',charges:'Total charges'
+  isbn:'ISBN',title:'Title',replacement:'Unreturned book charges',late:'Late fees on returns',
+  accrued:'Accrued late fees',charges:'Total charges'
 }
-const amounts = new Set(['bookPrice','stockValue','outValue','overdueValue','rental','late','accrued','damage','charges'])
+const amounts = new Set(['bookPrice','stockValue','outValue','overdueValue','replacement','late','accrued','charges'])
 const currency = value => 'R'+value.toFixed(2)
 function cell(row,key,exporting=false) {
   if (row[key] == null) return exporting ? '' : '—'
@@ -64,10 +64,9 @@ function InventoryTable({report}) {
                   {row.unpriced>0 && <div>{row.unpriced} unpriced</div>}
                 </td>
                 <td>
-                  <div>Rental {cell(row,'rental')}</div>
+                  <div>Replacement {cell(row,'replacement')}</div>
                   <div>Late on returns {cell(row,'late')}</div>
                   <div>Accrued late {cell(row,'accrued')}</div>
-                  <div>Damage {cell(row,'damage')}</div>
                 </td>
                 <td className="text-right font-bold">{cell(row,'charges')}</td>
               </tr>
@@ -107,7 +106,7 @@ export default function InventoryReport({downloadCSV}) {
       </header>
       {!report ? <p role="status" className="mt-4 text-sm">{busy ? 'Loading inventory…' : 'Inventory unavailable. Refresh to retry.'}</p> : <>
         <dl className="grid grid-cols-2 lg:grid-cols-4 gap-4 my-5 tabular-nums">
-          {['quantity','available','out','overdue','issued','returned','kept','stockValue','overdueValue','rental','late','accrued','damage'].map(key=>
+          {['quantity','available','out','overdue','issued','returned','kept','stockValue','overdueValue','replacement','late','accrued'].map(key=>
             <div key={key}>
               <dt className="text-xs text-ink-600">{stock[key] || values[key] || charges[key]}</dt>
               <dd className="text-lg font-semibold">{cell(totals,key)}</dd>
@@ -118,8 +117,8 @@ export default function InventoryReport({downloadCSV}) {
         </p>
         <div className="text-xs text-ink-600 space-y-1 my-3">
           <p>Issued and returned count all checkout and return transactions. Missing counts books still out past their due date. These are included in still out.</p>
-          <p>Charges include rental fees and penalties. Payments are not tracked. Book values use current inventory prices and are excluded from charges.</p>
-          {totals.unpriced>0 && <p className="font-bold text-amber-600">Copies excluded from book values because no price is set: {totals.unpriced}.</p>}
+          <p>Books are issued free. Charges include late fees plus the price of books currently overdue. Payments are not tracked.</p>
+          {totals.unpriced>0 && <p className="font-bold text-amber-600">Copies without a price are excluded from book values and replacement charges. Unpriced copies: {totals.unpriced}.</p>}
         </div>
         {report.items.length ? <InventoryTable report={report} /> : <p>No books in inventory.</p>}
       </>}

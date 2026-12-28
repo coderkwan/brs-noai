@@ -21,14 +21,14 @@ export const GET = api(async (request) => {
       const settings = await db.getSettings()
       const date = statement.generated.slice(0,10)
       const nextDueDate = dueFor(settings,statement.student.grade,date)
-      return Response.json({statement,nextDueDate,expired:nextDueDate < date,rentalFee:settings.rental})
+      return Response.json({statement,nextDueDate,expired:nextDueDate < date})
     }
     const result = await db.historyPage(id, options)
     if (!result.ok) return Response.json(result, { status: 404 })
     const date = today()
     const settings = await db.getSettings()
     const nextDueDate = dueFor(settings,result.student.grade,date)
-    return Response.json({ ...result, nextDueDate, expired:nextDueDate < date, rentalFee:settings.rental, items: result.items.map(r => loanCharges(r, date)) })
+    return Response.json({ ...result, nextDueDate, expired:nextDueDate < date, items: result.items.map(r => loanCharges(r, date)) })
   }
   if (searchParams.get('grades') === '1') return Response.json(gradeGroups(await db.gradeCounts()))
   return Response.json(await db.studentPage({...options,grade:searchParams.get('grade'),section:searchParams.get('section')}))

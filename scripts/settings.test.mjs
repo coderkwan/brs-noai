@@ -25,15 +25,13 @@ test('changing grade deadlines preserves agreed fees and returned history across
   await setup(client)
   const db = online(client)
   await db.addStudent({id:'0000000000001',studentNumber:'00012026',name:'Test',grade:'11A'})
-  await db.addBook({isbn:'100',title:'Math',condition:'Good',startCode:'A01',quantity:2})
+  await db.addBook({isbn:'100',title:'Math',bookPrice:250,condition:'Good',startCode:'A01',quantity:2})
   const loan = {studentId:'0000000000001',code:'A01'}
   const deadline = days => [{grade:'11',date:addDays(today(),days)}]
   await db.saveSettings({...defaults,deadlines:deadline(-1)},false)
   assert.equal((await db.checkoutBook(loan)).ok,false)
   const config = structuredClone(defaults)
-  config.rental = 30
   config.weekly = 7.5
-  config.damage.Good.Fair = 9
   config.deadlines = deadline(20)
   await db.saveSettings(config,false)
   assert.equal((await db.checkoutBook(loan)).dueDate,addDays(today(),20))
@@ -46,9 +44,12 @@ test('changing grade deadlines preserves agreed fees and returned history across
   assert.equal((await db.dashboard()).accruedLateFees,15)
   assert.equal((await db.historyPage('0000000000001',{page:1,size:25})).accruedLateFees,15)
   assert.equal((await db.generateReport()).accruedLateFees,15)
-  assert.equal((await db.checkinBook({...loan,returnCondition:'Fair'})).totalFee,24)
+  assert.equal((await db.dashboard()).replacementFees,250)
+  assert.equal((await db.inventoryReport()).totals.charges,265)
+  assert.equal(studentStatement(await db.allRentals(),today()).totals.amount,265)
+  assert.equal((await db.checkinBook({...loan,returnCondition:'Fair'})).totalFee,15)
   assert.equal((await db.saveSettings(changed,true)).updated,0)
   await restore(copy,await snapshot(client))
   assert.deepEqual(await online(copy).getSettings(),changed)
-  assert.equal(studentStatement(await online(copy).allRentals(),today()).totals.amount,54)
+  assert.equal(studentStatement(await online(copy).allRentals(),today()).totals.amount,15)
 })

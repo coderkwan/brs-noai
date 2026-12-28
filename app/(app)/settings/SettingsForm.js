@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { submit } from '@/lib/client'
-import { conditions, settingsError } from '@/lib/settings.mjs'
+import { settingsError } from '@/lib/settings.mjs'
 
 const input = 'block w-full mt-1 border px-3 py-2 text-sm text-ink-950 font-normal'
 const section = 'bg-white border border-ink-100 p-5 space-y-4'
@@ -22,12 +22,7 @@ export default function SettingsForm({ initial, date }) {
     if (busy) return
     const data = new FormData(event.currentTarget)
     const number = key => Number(data.get(key))
-    const damage = {}
-    for (const from of conditions) {
-      damage[from] = {}
-      for (const to of conditions) damage[from][to] = number(from+to)
-    }
-    const config = { days:number('days'), rental:number('rental'), weekly:number('weekly'), deadlines, damage }
+    const config = { days:number('days'), weekly:number('weekly'), deadlines }
     const update = apply && deadlines.length > 0
     const error = settingsError(config, update)
     if (error) return setMessage(error)
@@ -47,7 +42,7 @@ export default function SettingsForm({ initial, date }) {
       <fieldset disabled={busy} className="space-y-5 min-w-0">
         <header>
           <h1 className="text-2xl">Settings</h1>
-          <p className="mt-1 text-ink-600">Set return deadlines and charges for new checkouts. Existing loans keep their original fees.</p>
+          <p className="mt-1 text-ink-600">Books are issued free. Starting the day after the due date, students owe the book price plus a late fee for each started week. Returning the book clears the price and stops further fees.</p>
         </header>
         <section className={section}>
           <h2 className="text-xl">Due dates by grade</h2>
@@ -76,9 +71,9 @@ export default function SettingsForm({ initial, date }) {
           </label>}
         </section>
         <section className={section}>
-          <h2 className="text-xl">Loan period and fees</h2>
-          <div className="grid sm:grid-cols-3 gap-4">
-            {[['days','Default loan period (days)'],['rental','Rental per book (R)'],['weekly','Late fee per week (R)']].map(([key,label])=>(
+          <h2 className="text-xl">Loan period and late fees</h2>
+          <div className="grid sm:grid-cols-2 gap-4">
+            {[['days','Default loan period (days)'],['weekly','Late fee per week (R)']].map(([key,label])=>(
               <label key={key}>{label}
                 <input name={key} className={input} type="number" required defaultValue={initial[key]}
                   min={key==='days'?1:0} max={key==='days'?3650:undefined} step={key==='days'?1:0.01} />
@@ -86,22 +81,6 @@ export default function SettingsForm({ initial, date }) {
             ))}
           </div>
           <p className="text-ink-600">Each started week overdue counts as a full week.</p>
-        </section>
-        <section className={section}>
-          <h2 className="text-xl">Damage fees (R)</h2>
-          <p>Choose the condition at issue on the left and the condition at return across the top.</p>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left">
-              <thead><tr><th className="p-2">Issued</th>{conditions.map(c=><th key={c} className="p-2">{c}</th>)}</tr></thead>
-              <tbody>{conditions.map(from=><tr key={from}>
-                <th scope="row" className="p-2">{from}</th>
-                {conditions.map(to=><td key={to} className="px-1">
-                  <input type="number" min="0" step="0.01" required className={input+' min-w-20'}
-                    aria-label={`Issued ${from}, returned ${to}`} name={from+to} defaultValue={initial.damage[from][to]} />
-                </td>)}
-              </tr>)}</tbody>
-            </table>
-          </div>
         </section>
         <div className="flex gap-4 items-center">
           <button className="bg-forest-600 px-5 py-3" type="submit">{busy?'Saving…':'Save settings'}</button>
