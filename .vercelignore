@@ -1,0 +1,6 @@
+.env*
+.backup-key.local
+backups/
+*.brs
+data.json*
+.next-dev/

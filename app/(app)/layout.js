@@ -1,3 +1,4 @@
+import ReadWarning from '@/components/ReadWarning'
 import Sidebar from '@/components/Sidebar'
 import { requireSession } from '@/lib/guard'
 
@@ -8,7 +9,7 @@ export default async function AppLayout({ children }) {
   return (
     <div className="flex">
       <Sidebar />
-      <main className="flex-1 px-8 py-8 max-w-6xl">{children}</main>
+      <main className="flex-1 px-8 py-8 max-w-6xl"><ReadWarning />{children}</main>
     </div>
   )
 }

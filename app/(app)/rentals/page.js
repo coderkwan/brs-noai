@@ -1,12 +1,13 @@
 // app/rentals/page.js — Active rentals
 'use client'
+import { readRecords } from '@/lib/client'
 import { useEffect, useState } from 'react'
 
 export default function RentalsPage() {
   const [rentals, setRentals] = useState([])
 
   useEffect(() => {
-    fetch('/api/rentals').then(r => r.json()).then(setRentals)
+    readRecords('/api/rentals').then(data => { if (data) setRentals(data) })
   }, [])
 
   return (

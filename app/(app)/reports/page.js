@@ -1,5 +1,7 @@
 // app/reports/page.js
 'use client'
+import { readRecords } from '@/lib/client'
+import { today } from '@/lib/rules.mjs'
 import { useState } from 'react'
 
 // Turns a header row + data rows into a CSV file and triggers a download.
@@ -37,7 +39,7 @@ function downloadPDF(title, columns, rows) {
       </head>
       <body>
         <h1>${escape(title)}</h1>
-        <p>Generated ${new Date().toLocaleDateString()}</p>
+        <p>Generated ${today()}</p>
         <table><thead><tr>${headerRow}</tr></thead><tbody>${bodyRows}</tbody></table>
       </body>
     </html>
@@ -53,7 +55,8 @@ const REPORTS = [
     desc: 'All books and current stock levels',
     columns: ['ISBN', 'Title', 'Author', 'Edition', 'Quantity', 'Available'],
     async rows() {
-      const books = await fetch('/api/inventory').then(r => r.json())
+      const books = await readRecords('/api/inventory')
+      if (!books) return
       return books.map(b => [b.isbn, b.title, b.author, b.edition, b.quantity, b.available])
     },
   },
@@ -63,7 +66,8 @@ const REPORTS = [
     desc: 'Registered students',
     columns: ['ID', 'Name', 'Grade'],
     async rows() {
-      const students = await fetch('/api/students').then(r => r.json())
+      const students = await readRecords('/api/students')
+      if (!students) return
       return students.map(s => [s.id, s.name, s.grade || ''])
     },
   },
@@ -73,7 +77,8 @@ const REPORTS = [
     desc: 'Every checkout, on loan or returned',
     columns: ['Student', 'Book', 'Checkout date', 'Due date', 'Return date', 'Status', 'Late fee', 'Damage fee'],
     async rows() {
-      const rentals = await fetch('/api/rentals?all=1').then(r => r.json())
+      const rentals = await readRecords('/api/rentals?all=1')
+      if (!rentals) return
       return rentals.map(r => [
         r.student?.name, r.book?.title, r.checkoutDate, r.dueDate,
         r.returnDate || '', r.status, r.lateFee.toFixed(2), r.damageFee.toFixed(2),
@@ -86,7 +91,8 @@ const REPORTS = [
     desc: 'Books currently overdue',
     columns: ['Student', 'Book', 'Due date', 'Days overdue', 'Fine accrued'],
     async rows() {
-      const report = await fetch('/api/report').then(r => r.json())
+      const report = await readRecords('/api/report')
+      if (!report) return
       return report.overdueRentals.map(r => [
         r.student?.name, r.book?.title, r.dueDate, r.overdueDays, r.fineAccrued.toFixed(2),
       ])
@@ -99,13 +105,19 @@ export default function ReportsPage() {
 
   async function handleGenerate(report, format) {
     setGeneratingId(report.id)
-    const rows = await report.rows()
-    if (format === 'csv') {
-      downloadCSV(`${report.id}-${new Date().toISOString().slice(0, 10)}.csv`, report.columns, rows)
-    } else {
-      downloadPDF(report.title, report.columns, rows)
+    try {
+      const rows = await report.rows()
+      if (!rows) return
+      if (format === 'csv') {
+        downloadCSV(`${report.id}-${today()}.csv`, report.columns, rows)
+      } else {
+        downloadPDF(report.title, report.columns, rows)
+      }
+    } catch {
+      window.alert('Could not generate the report. Check popup permissions and retry.')
+    } finally {
+      setGeneratingId(null)
     }
-    setGeneratingId(null)
   }
 
   return (

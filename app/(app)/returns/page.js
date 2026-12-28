@@ -1,5 +1,6 @@
 // app/returns/page.js
 'use client'
+import { readRecords, submit } from '@/lib/client'
 import { useEffect, useState } from 'react'
 
 const CONDITIONS = ['New', 'Good', 'Fair', 'Poor']
@@ -12,7 +13,8 @@ export default function ReturnsPage() {
   const [loading, setLoading] = useState(false)
 
   async function fetchRentals() {
-    const data = await fetch('/api/rentals').then(r => r.json())
+    const data = await readRecords('/api/rentals')
+    if (!data) return
     setRentals(data)
   }
 
@@ -20,14 +22,14 @@ export default function ReturnsPage() {
 
   async function handleCheckin(e) {
     e.preventDefault()
+    if (loading) return
     setLoading(true)
     setResult(null)
-    const res = await fetch('/api/checkin', {
+    const data = await submit('/api/checkin', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ code, returnCondition }),
     })
-    const data = await res.json()
     setLoading(false)
     setResult(data)
     if (data.ok) {
@@ -36,7 +38,6 @@ export default function ReturnsPage() {
     }
   }
 
-  const today = new Date().toISOString().split('T')[0]
 
   return (
     <div className="space-y-8">

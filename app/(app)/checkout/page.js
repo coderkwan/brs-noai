@@ -1,6 +1,7 @@
 // app/checkout/page.js
 'use client'
-import { useEffect, useState } from 'react'
+import { readRecords, submit } from '@/lib/client'
+import { useEffect, useState, useRef } from 'react'
 
 export default function CheckoutPage() {
   const [students, setStudents] = useState([])
@@ -12,25 +13,29 @@ export default function CheckoutPage() {
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {
-    fetch('/api/students').then(r => r.json()).then(setStudents)
+    readRecords('/api/students').then(data => { if (data) setStudents(data) })
   }, [])
 
+  const historyRequest = useRef(0)
   async function loadHistory(id) {
+    const request = ++historyRequest.current
+    setHistory(null)
     if (!id) return setHistory(null)
-    const data = await fetch(`/api/students?id=${id}`).then(r => r.json())
+    const data = await readRecords(`/api/students?id=${encodeURIComponent(id)}`)
+    if (!data || request !== historyRequest.current) return
     setHistory(data.ok ? data : null)
   }
 
   async function handleCheckout(e) {
     e.preventDefault()
+    if (loading) return
     setLoading(true)
     setResult(null)
-    const res = await fetch('/api/checkout', {
+    const data = await submit('/api/checkout', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ studentId, code }),
     })
-    const data = await res.json()
     setLoading(false)
     setResult(data)
     if (data.ok) {
@@ -49,6 +54,7 @@ export default function CheckoutPage() {
 
   // Teacher edited the search box, so any previous selection is no longer valid
   function handleQueryChange(value) {
+    historyRequest.current++
     setQuery(value)
     setStudentId('')
     setHistory(null)
@@ -86,6 +92,7 @@ export default function CheckoutPage() {
             <div>
               <label className="block text-xs text-ink-400 mb-1">Student</label>
               <input
+                disabled={loading}
                 type="text"
                 value={query}
                 onChange={e => handleQueryChange(e.target.value)}
@@ -116,6 +123,7 @@ export default function CheckoutPage() {
             <div>
               <label className="block text-xs text-ink-400 mb-1">Book QR code</label>
               <input
+                disabled={loading}
                 type="text"
                 value={code}
                 onChange={e => setCode(e.target.value)}

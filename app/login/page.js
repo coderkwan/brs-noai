@@ -1,5 +1,6 @@
 // app/login/page.js
 'use client'
+import { submit } from '@/lib/client'
 import { Suspense, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Image from 'next/image'
@@ -14,18 +15,18 @@ function LoginForm() {
 
   async function handleSubmit(e) {
     e.preventDefault()
+    if (loading) return
     setLoading(true)
     setError('')
-    const res = await fetch('/api/auth/login', {
+    const data = await submit('/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username, password }),
     })
-    const data = await res.json()
     setLoading(false)
     if (data.ok) {
       const from = params.get('from') || '/'
-      router.push(from)
+      router.push(/^\/(?![\/\\])/.test(from) ? from : '/')
       router.refresh()
     } else {
       setError(data.error || 'Login failed')

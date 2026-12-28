@@ -9,11 +9,16 @@
         "test": "node --test scripts/*.test.mjs",
         "dev": "next dev",
         "build": "next build",
-        "start": "next start"
+        "start": "next start",
+        "db:backup": "node --env-file-if-exists=.env.local scripts/snapshot.mjs backup",
+        "db:verify": "node scripts/snapshot.mjs verify",
+        "db:restore": "node --env-file-if-exists=.env.local scripts/snapshot.mjs restore",
+        "test:smoke": "node scripts/smoke.mjs"
     },
     "dependencies": {
         "@libsql/client": "^0.18.0",
         "next": "15.5.27",
+        "qrcode.react": "4.2.0",
         "react": "^18.3.1",
         "react-dom": "^18.3.1",
         "uuid": "^9.0.0"

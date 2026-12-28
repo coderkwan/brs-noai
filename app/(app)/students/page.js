@@ -1,5 +1,6 @@
 // app/students/page.js — Manage students (add, edit, remove)
 'use client'
+import { readRecords, submit } from '@/lib/client'
 import { useEffect, useState } from 'react'
 
 const EMPTY_FORM = { name: '', id: '' }
@@ -12,7 +13,8 @@ export default function StudentsPage() {
   const [loading, setLoading] = useState(false)
 
   async function fetchStudents() {
-    const data = await fetch('/api/students').then(r => r.json())
+    const data = await readRecords('/api/students')
+    if (!data) return
     setStudents(data)
   }
 
@@ -34,15 +36,15 @@ export default function StudentsPage() {
 
   async function handleSubmit(e) {
     e.preventDefault()
+    if (loading) return
     setLoading(true)
     setMsg(null)
     const isEdit = editingId !== null
-    const res = await fetch('/api/students', {
+    const data = await submit('/api/students', {
       method: isEdit ? 'PUT' : 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(isEdit ? { originalId: editingId, ...form } : form),
     })
-    const data = await res.json()
     setLoading(false)
     if (data.ok) {
       setMsg({ type: 'success', text: isEdit ? `${data.student.name} updated.` : `${data.student.name} added.` })
@@ -54,9 +56,10 @@ export default function StudentsPage() {
   }
 
   async function handleRemove(student) {
-    if (!confirm(`Remove ${student.name}?`)) return
-    const res = await fetch(`/api/students?id=${encodeURIComponent(student.id)}`, { method: 'DELETE' })
-    const data = await res.json()
+    if (loading || !confirm(`Remove ${student.name}?`)) return
+    setLoading(true)
+    const data = await submit(`/api/students?id=${encodeURIComponent(student.id)}`, { method: 'DELETE' })
+    setLoading(false)
     if (data.ok) {
       setMsg({ type: 'success', text: `${student.name} removed.` })
       if (editingId === student.id) startAdd()
@@ -105,7 +108,7 @@ export default function StudentsPage() {
                         Edit
                       </button>
                       <button
-                        onClick={() => handleRemove(s)}
+                        disabled={loading} onClick={() => handleRemove(s)}
                         className="ml-3 text-xs font-medium text-rose-600 hover:text-rose-700"
                       >
                         Remove

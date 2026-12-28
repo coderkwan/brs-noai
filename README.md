@@ -5,13 +5,30 @@
 ## Turso production setup
 
 1. Use Node 24. Create a dedicated empty database in https://app.turso.tech/ and generate a database token with write access.
-2. Set TURSO_DATABASE_URL (libsql://…turso.io) and TURSO_AUTH_TOKEN in .env.local and on the hosting server. Keep them server-side. Use a new AUTH_PASSWORD and random AUTH_SECRET for production.
+2. Set TURSO_DATABASE_URL (libsql://…turso.io) and TURSO_AUTH_TOKEN in .env.local and on the hosting server. Keep them server-side. Set AUTH_USERNAME and use a unique AUTH_PASSWORD (16+ characters) and random AUTH_SECRET (32+ characters) for production. Keep all five variables private.
 3. Run `npm run db:setup` from the project root. Check the reported counts. Running setup again preserves records. No demo records or local files are imported.
 4. Restart Next.js. Test checkout and return with fictitious records on a separate test database before launch. Verify the production connection and configure cloud backups before entering student records.
 
 Production requires Turso. Development uses data.json only if both Turso settings are absent.
 Online student records with rental history cannot be deleted. Each inventory batch supports up to 5,000 copies.
-The backup and restore commands below cover local JSON only. They cannot recover Turso data.
+Run setup before deploying to existing databases too. Staff login requires the login_limit table.
+Ten failures in a one-minute window block all new logins for the remainder of the window. Existing sessions continue.
+Dates use Africa/Mbabane. After a connection error, reload and check the student history and copy status before repeating a transaction.
+
+## Release checks
+
+Run `npm test`, `npm run build` and `npm run test:smoke` with Node 24.
+The smoke test builds a temporary copy and runs a loopback HTTP server with isolated credentials and a disposable file-backed libSQL database.
+It substitutes the database connection only. Separately test the hosted preview over HTTPS using a dedicated test Turso database.
+Check sign-in, student creation, inventory, QR labels, checkout, return, totals and logout. Check that the production deployment points to the intended database.
+
+## Turso backup and recovery
+
+1. Run `npm run db:backup` on a trusted workstation before opening, at breaks and after closing. This reads the four business tables together, encrypts a .brs snapshot under backups/ and tests a restore in memory. Confirm the verification message and counts.
+2. Store .backup-key.local in the school password manager separately from the encrypted files. Keep an off-device copy of each snapshot. Losing the key makes recovery impossible. Set BRS_KEY_FILE to use a key outside this directory.
+3. Run `npm run db:verify -- backups/FILE.brs` to repeat the in-memory restore. Use the actual filename. Backups are manual and cover business records only. This tool reads the entire dataset in one batch. If it exceeds service limits, use provider recovery and investigate immediately.
+4. For recovery, pause writes, keep the original database intact and create a new empty Turso database. Supply RECOVERY_URL and RECOVERY_TOKEN in the shell, then run `npm run db:restore -- backups/FILE.brs`. The command refuses an occupied database and compares the restored rows to the snapshot. Clear the recovery variables after use.
+5. Test the restored database in isolation. Reconcile later loans and returns before switching the hosting database settings and restarting the app. Keep credentials separate from backups.
 
 ## Local records and recovery
 

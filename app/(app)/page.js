@@ -1,5 +1,6 @@
 // app/page.js — Dashboard
 'use client'
+import { readRecords } from '@/lib/client'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 
@@ -36,7 +37,7 @@ export default function Dashboard() {
   const [report, setReport] = useState(null)
 
   useEffect(() => {
-    fetch('/api/report').then(r => r.json()).then(setReport)
+    readRecords('/api/report').then(data => { if (data) setReport(data) })
   }, [])
 
   return (

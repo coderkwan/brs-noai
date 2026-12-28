@@ -1,5 +1,6 @@
 // components/Sidebar.js
 'use client'
+import { submit } from '@/lib/client'
 import { usePathname, useRouter } from 'next/navigation'
 import Image from 'next/image'
 
@@ -20,7 +21,8 @@ export default function Sidebar() {
   if (pathname === '/login') return null
 
   async function signOut() {
-    await fetch('/api/auth/logout', { method: 'POST' })
+    const result = await submit('/api/auth/logout', { method: 'POST' })
+    if (!result.ok) return window.alert(result.error)
     router.push('/login')
     router.refresh()
   }
