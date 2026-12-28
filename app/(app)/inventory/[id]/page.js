@@ -21,7 +21,7 @@ export default async function BookPage({ params, searchParams }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link href="/inventory" className="text-sm text-forest-700 hover:underline">← Back to inventory</Link>
         <BookActions id={id} title={book.title} isbn={book.isbn} author={book.author}
-          department={book.department} bookPrice={book.bookPrice} edition={book.edition} quantity={book.quantity} />
+          department={book.department} returnable={book.returnable ?? 1} bookPrice={book.bookPrice} edition={book.edition} quantity={book.quantity} />
       </div>
       <header>
         <h1 className="text-2xl font-semibold text-ink-950 tracking-tight">{book.title}</h1>
@@ -32,6 +32,7 @@ export default async function BookPage({ params, searchParams }) {
           ['ISBN', book.isbn],
           ['Department', book.department || '—'],
           ['Edition', book.edition || '—'],
+          ['Returnable', book.returnable === 0 ? 'No' : 'Yes'],
           ['Book price', book.bookPrice == null ? '—' : `R${book.bookPrice.toFixed(2)}`],
           ['Rental price', `R${settings.rental.toFixed(2)}`],
           ['Available', `${available} of ${book.quantity}`],

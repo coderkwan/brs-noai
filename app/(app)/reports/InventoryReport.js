@@ -5,7 +5,7 @@ import { useRead } from '@/components/Records'
 const stock = {
   isbn:'ISBN',title:'Title',author:'Author',department:'Department',edition:'Edition',
   quantity:'Copies',available:'Available',issued:'Issued',returned:'Returned',
-  out:'Still out',overdue:'Missing / overdue'
+  kept:'No return required',out:'Still out',overdue:'Missing / overdue'
 }
 const values = {
   isbn:'ISBN',title:'Title',bookPrice:'Unit price',stockValue:'Stock value',outValue:'Still out value',
@@ -24,7 +24,7 @@ function cell(row,key,exporting=false) {
 }
 
 const columns = {...stock,...values,...charges}
-const counts = ['quantity','available','issued','returned','out','overdue']
+const counts = ['quantity','available','issued','returned','kept','out','overdue']
 
 function InventoryTable({report}) {
   const {items,totals} = report
@@ -107,7 +107,7 @@ export default function InventoryReport({downloadCSV}) {
       </header>
       {!report ? <p role="status" className="mt-4 text-sm">{busy ? 'Loading inventory…' : 'Inventory unavailable. Refresh to retry.'}</p> : <>
         <dl className="grid grid-cols-2 lg:grid-cols-4 gap-4 my-5 tabular-nums">
-          {['quantity','available','out','overdue','issued','returned','stockValue','overdueValue','rental','late','accrued','damage'].map(key=>
+          {['quantity','available','out','overdue','issued','returned','kept','stockValue','overdueValue','rental','late','accrued','damage'].map(key=>
             <div key={key}>
               <dt className="text-xs text-ink-600">{stock[key] || values[key] || charges[key]}</dt>
               <dd className="text-lg font-semibold">{cell(totals,key)}</dd>

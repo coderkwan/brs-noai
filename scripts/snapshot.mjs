@@ -33,10 +33,10 @@ export async function restore(client,data) {
   if (data.length === 4) data = [...data, schema[4]]
   // Older snapshots may lack optional fields added by setup.
   data = data.map((record, i) => {
-    const optional = { students: ['studentNumber', 'parentPhone', 'grade'], books: ['bookPrice', 'department'], rentals: ['issuedBy', 'terms'] }
+    const optional = { students: ['studentNumber', 'parentPhone', 'grade'], books: ['bookPrice', 'department', 'returnable'], rentals: ['issuedBy', 'terms', 'requiresReturn'] }
     const missing = (optional[tables[i]] || []).filter(key => !record.columns.includes(key))
     if (!missing.length) return record
-    return { columns: [...record.columns, ...missing], values: record.values.map(row => [...row, ...missing.map(() => null)]) }
+    return { columns: [...record.columns, ...missing], values: record.values.map(row => [...row, ...missing.map(key => ['returnable','requiresReturn'].includes(key) ? 1 : null)]) }
   })
   const statements = []
   for (const [i,table] of tables.entries()) {

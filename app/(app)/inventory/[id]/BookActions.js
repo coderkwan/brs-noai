@@ -50,13 +50,13 @@ export default function BookActions({ id, quantity, ...book }) {
       <button onClick={() => open(true)} className="border border-rose-100 text-rose-600 px-4 py-2 hover:bg-rose-50">Delete</button>
       <dialog ref={dialog} aria-labelledby="action-title" onCancel={e => busy && e.preventDefault()}
         onClose={e => e.currentTarget.querySelector('form').reset()}
-        className="m-auto w-full max-w-md p-6 text-ink-950 backdrop:bg-black/40">
+        className="m-auto w-full max-w-md max-h-[90vh] overflow-y-auto p-6 text-ink-950 backdrop:bg-black/40">
         <form key={JSON.stringify(book)} onSubmit={submit} className="space-y-4">
           <h2 id="action-title" className="text-lg font-semibold">{deleting ? 'Delete book?' : 'Edit book'}</h2>
           {deleting ? (
             <p>This permanently removes “{book.title}” and its {quantity} {quantity === 1 ? 'copy' : 'copies'}, including all QR codes.</p>
           ) : (
-            Object.entries({ title: 'Title', author: 'Author', isbn: 'ISBN', department: 'Department', edition: 'Edition', bookPrice: 'Book price (R)' }).map(([key, label]) => (
+            Object.entries({ title: 'Title', author: 'Author', isbn: 'ISBN', edition: 'Edition (optional)', department: 'Department', bookPrice: 'Book price (R)' }).map(([key, label]) => (
               <label key={key} className="block">
                 {label}
                 <input disabled={busy} name={key}
@@ -66,6 +66,14 @@ export default function BookActions({ id, quantity, ...book }) {
               </label>
             ))
           )}
+          {!deleting && <label className="block">Returnable
+            <select name="returnable" defaultValue={book.returnable} disabled={busy}
+              className="block w-full mt-1 border border-ink-100 p-2">
+              <option value="1">Yes</option>
+              <option value="0">No</option>
+            </select>
+            <span className="text-xs font-normal">Applies to future issues of this ISBN.</span>
+          </label>}
           {error && <p role="alert" className="text-rose-600">{error}</p>}
           <div className="flex justify-end gap-3">
             <button type="button" disabled={busy} onClick={() => dialog.current.close()}>Cancel</button>

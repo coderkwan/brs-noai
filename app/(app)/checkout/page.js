@@ -93,7 +93,7 @@ export default function CheckoutPage() {
           {result && (
             <div className={`px-4 py-3 rounded-xl text-sm ${result.ok ? 'bg-forest-50 text-forest-700' : 'bg-rose-50 text-rose-700'}`}>
               {result.ok
-                ? `✓ Checked out ${result.rentals.length === 1 ? result.book.title : result.rentals.length + ' books'} to ${result.student.name}. Issued ${result.rental.checkoutDate}. Due: ${result.dueDate}.`
+                ? `✓ Checked out ${result.rentals.length === 1 ? result.book.title : result.rentals.length + ' books'} to ${result.student.name}. Issued ${result.rental.checkoutDate}. ${result.dueDate ? 'Returnable books due '+result.dueDate+'.' : 'No return required.'}`
                 : result.error}
             </div>
           )}
@@ -169,10 +169,10 @@ export default function CheckoutPage() {
                   onChange={value=>setQueue(queue.map(c=>c===item ? {...c,condition:value} : c))} />
               </li>)}
             </ul>}
-            {history && codes.length > 0 && <p className="text-sm">Rental total {money(history.rentalFee * codes.length)} · Due {history.nextDueDate}</p>}
+            {history && codes.length > 0 && <p className="text-sm">Rental total {money(history.rentalFee * codes.length)} · Returnable books due {history.nextDueDate}</p>}
             <button
               type="submit"
-              disabled={loading || !studentId || !codes.length || history?.expired}
+              disabled={loading || !studentId || !codes.length}
               className="w-full py-2.5 bg-forest-600 text-white text-sm font-medium rounded-xl hover:bg-forest-700 disabled:opacity-50 transition-colors"
             >
               {loading ? 'Processing…' : codes.length > 1 ? `Check out ${codes.length} books` : 'Check out book'}
@@ -190,7 +190,7 @@ export default function CheckoutPage() {
           )}
           {history && <>
             <div className="flex flex-wrap justify-between gap-3 mb-4 text-sm print:hidden">
-              <p>New checkout · {money(history.rentalFee)} · Due {history.nextDueDate}
+              <p>New checkout · {money(history.rentalFee)} · Returnable books due {history.nextDueDate}
                 {history.expired && <a className="text-rose-600 underline" href="/settings"> · Update expired deadline</a>}
               </p>
               <a href={`/students/${encodeURIComponent(studentId)}`} className="font-medium text-forest-700 underline">View / print statement</a>

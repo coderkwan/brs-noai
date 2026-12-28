@@ -1,3 +1,4 @@
+import { lookupIsbn } from '@/lib/isbn.mjs'
 import { pageOptions } from '@/lib/pages.mjs'
 import { api, readBody } from '@/lib/api'
 import { checkApiSession } from '@/lib/guard'
@@ -9,6 +10,10 @@ export const GET = api(async (request) => {
   const db = await getDatabase()
   const { searchParams } = new URL(request.url)
   const options = pageOptions(searchParams)
+  if (searchParams.has('isbn')) {
+    const result = await lookupIsbn(db, searchParams.get('isbn'))
+    return Response.json(result,{status:result.error ? 400 : 200})
+  }
   const code = searchParams.get('code')?.trim()
   if (code) return Response.json({ copy: await db.copyInfo(code) })
   return Response.json(await db.bookPage(options))
@@ -33,6 +38,12 @@ export const POST = api(async (request) => {
   const db = await getDatabase()
   const body = await readBody(request)
   if (!body) return Response.json({ ok:false, error:'Invalid request.' }, { status:400 })
+  if (body.returnable !== undefined) {
+    if (![0,1,'0','1',true,false].includes(body.returnable)) {
+      return Response.json({ok:false,error:'Choose Yes or No for Returnable.'},{status:400})
+    }
+    body.returnable = Number(body.returnable)
+  }
   const bookPrice = parseBookPrice(body)
   if (Number.isNaN(bookPrice)) return invalidPrice()
   const result = await db.addBook({ ...body, bookPrice })
@@ -44,7 +55,14 @@ export const PUT = api(async (request) => {
   if (response) return response
   const body = await readBody(request)
   if (!body) return Response.json({ ok:false, error:'Invalid request.' }, { status:400 })
+  if (body.returnable !== undefined) {
+    if (![0,1,'0','1',true,false].includes(body.returnable)) {
+      return Response.json({ok:false,error:'Choose Yes or No for Returnable.'},{status:400})
+    }
+    body.returnable = Number(body.returnable)
+  }
   const fields = {}
+  if (body.returnable !== undefined) fields.returnable = body.returnable
   if (typeof body.department === 'string') fields.department = body.department.trim()
   if (body.bookPrice !== undefined) {
     fields.bookPrice = parseBookPrice(body)

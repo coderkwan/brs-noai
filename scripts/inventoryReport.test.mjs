@@ -26,7 +26,7 @@ test('inventory counts repeated returns, active loans, overdue value and assesse
   await client.execute({sql:"UPDATE rentals SET dueDate=? WHERE status='active' AND copyCode='H01'",args:[addDays(today(),-8)]})
   const report=await db.inventoryReport()
   assert.deepEqual(report.totals,{
-    quantity:3,available:1,issued:4,returned:2,out:2,overdue:1,unpriced:1,
+    quantity:3,available:1,kept:0,issued:4,returned:2,out:2,overdue:1,unpriced:1,
     stockValue:200.50,outValue:100.25,overdueValue:100.25,rental:80,late:20,accrued:20,damage:40,charges:160
   })
   assert.equal(report.items[1].stockValue,null)

@@ -2,6 +2,10 @@
 **LITW-298** · Next.js + Claude Agent
 
 
+## Returnable books
+
+Returnable defaults to Yes. Set it to No on a title for copies students keep. The choice is recorded at issue. These copies remain unavailable, appear in issue history, and carry the normal rental fee, with no return deadline or penalties. In storage, an active issue with requiresReturn=0 reserves its copy and ISBN. Turso uses an empty due date for these rows because its dueDate column is non-nullable.
+
 ## Rental settings
 
 Both staff accounts can set grade deadlines, default loan days, rental fees, weekly late fees and damage charges under Settings. A deadline for 11 also covers 11A unless 11A has its own date. An expired deadline blocks new issues for that grade until changed or removed. Save with the outstanding books option to reschedule active loans using current student grades. Returned loans and existing fee rates stay unchanged. Earlier loans use the original fee defaults.

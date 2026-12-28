@@ -65,6 +65,8 @@ test('restore a backup from before issuer tracking', async t => {
   t.after(()=>{ source.close(); copy.close() })
   await setup(source)
   await source.execute('DROP TABLE settings')
+  await source.execute('ALTER TABLE books DROP COLUMN returnable')
+  await source.execute('ALTER TABLE rentals DROP COLUMN requiresReturn')
   await source.execute('ALTER TABLE rentals DROP COLUMN terms')
   await source.execute('ALTER TABLE rentals DROP COLUMN issuedBy')
   await source.execute('ALTER TABLE books DROP COLUMN department')

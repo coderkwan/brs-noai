@@ -70,7 +70,7 @@ const REPORTS = [
       if (!rentals) return
       return rentals.map(r => [
         r.student?.name, r.studentId, r.book?.title, r.book?.isbn, r.copyCode, r.issuedBy || 'Unknown', r.checkoutDate, r.dueDate,
-        r.returnDate || '', r.status, r.lateFee.toFixed(2), r.damageFee.toFixed(2),
+        r.returnDate || '', r.requiresReturn === 0 ? 'No return required' : r.status, r.lateFee.toFixed(2), r.damageFee.toFixed(2),
       ])
     },
   },

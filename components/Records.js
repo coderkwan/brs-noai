@@ -55,6 +55,6 @@ export function ScanPreview({code}) {
   const copy = data?.copy
   return <p role="status" className="text-sm mt-2 text-ink-600">
     {busy ? 'Looking up copy…' : !data ? 'Lookup unavailable' : !copy ? 'Unknown copy code' :
-      `${copy.title} · ${copy.condition} · ${copy.status==='available' ? 'Available' : 'On loan to '+copy.name}`}
+      `${copy.title} · ${copy.condition} · ${copy.status==='available' ? 'Available' : 'Issued to '+copy.name}${copy.returnable===0 ? ' · No return required' : ''}`}
   </p>
 }

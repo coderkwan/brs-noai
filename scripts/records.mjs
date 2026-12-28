@@ -28,7 +28,7 @@ function validate(bytes) {
     if (!copies.has(r.copyCode) || copies.get(r.copyCode).bookId !== r.bookId ||
         !['active', 'returned'].includes(r.status) ||
         ![r.damageFee, r.lateFee].every(n => Number.isFinite(n) && n >= 0) ||
-        ![r.checkoutDate, r.dueDate].every(d => typeof d === 'string' && Number.isFinite(Date.parse(d)))) {
+        !(r.requiresReturn === 0 && r.dueDate === null ? [r.checkoutDate] : [r.checkoutDate, r.dueDate]).every(d => typeof d === 'string' && Number.isFinite(Date.parse(d)))) {
       throw Error('Invalid rental')
     }
     // The app permits removing students once their loans are returned.

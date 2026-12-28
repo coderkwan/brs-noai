@@ -31,14 +31,14 @@ export default function StudentBooksTable({ rows, totals }) {
               <td className="p-2">{r.book?.isbn || '—'}</td>
               <td className="p-2 font-semibold">{r.book?.title || 'Title unavailable'}</td>
               <td className="p-2">{r.book?.author || '—'}</td>
-              <td className="p-2">{r.status === 'returned' ? 'Yes' : 'No'}</td>
+              <td className="p-2">{r.requiresReturn === 0 ? 'N/A' : r.status === 'returned' ? 'Yes' : 'No'}</td>
               <td className="p-2 text-right whitespace-nowrap">{money(r.book?.bookPrice)}</td>
             </tr>
             <tr>
               <td colSpan={6} className="p-2 text-ink-600">
                 <div className="flex flex-wrap gap-x-4 gap-y-1">
                   <span>Issued {r.checkoutDate} by {r.issuedBy || 'Unknown'}</span>
-                  <strong>Due {r.dueDate}</strong>
+                  <strong>{r.requiresReturn === 0 ? 'No return required' : `Due ${r.dueDate}`}</strong>
                   {r.returnDate && <span>Returned {r.returnDate}</span>}
                   {r.days > 0 && <strong className="text-rose-600">{r.days} {r.days === 1 ? 'day' : 'days'} late</strong>}
                   {r.book?.edition && <span>Edition {r.book.edition}</span>}

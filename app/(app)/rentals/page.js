@@ -66,9 +66,9 @@ export default function RentalsPage() {
                     {r.checkoutDate.slice(0,10)}
                     <p className="text-xs text-ink-600">{r.checkoutDate.slice(11) || 'Time unknown'}</p>
                   </td>
-                  <td className="px-4 py-3 whitespace-nowrap tabular-nums">{r.dueDate}</td>
+                  <td className="px-4 py-3 whitespace-nowrap tabular-nums">{r.dueDate || '—'}</td>
                   <td className="px-4 py-3 whitespace-nowrap">
-                    {r.status === 'returned' ? <>Returned<p className="text-xs text-ink-600">{r.returnDate}</p></>
+                    {r.requiresReturn === 0 ? 'No return required' : r.status === 'returned' ? <>Returned<p className="text-xs text-ink-600">{r.returnDate}</p></>
                       : r.overdueDays > 0 ? <span className="text-rose-600">{r.overdueDays}d overdue</span>
                       : <span className="text-forest-700">On loan</span>}
                   </td>
