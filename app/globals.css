@@ -1,7 +1,53 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --gold: #e6bd63;
+  --serif: Georgia, "Times New Roman", serif;
+}
+
+body :is(h1, h2, h3), aside .font-semibold, .min-h-screen > .max-w-sm .font-semibold {
+  @apply text-forest-600 font-bold;
+  font-family: var(--serif);
+}
+
+aside nav .bg-forest-50 {
+  @apply font-bold text-forest-600;
+}
+
+.bg-white.border {
+  border-radius: .4rem;
+}
+
+.max-w-sm > .bg-white.border {
+  box-shadow: inset 0 3px #af8733;
+}
+
+thead {
+  @apply bg-forest-50;
+}
+
+body :is(th, label) {
+  @apply text-forest-600 font-bold;
+}
+
+body :is(input, select, textarea):not([type=checkbox], [type=radio]) {
+  @apply border-ink-200 bg-ink-50;
+  border-radius: .3rem;
+}
+
+button.bg-forest-600 {
+  @apply text-forest-700 font-bold;
+  background: var(--gold);
+  border-radius: .35rem;
+}
+
+button.bg-forest-600:hover:not(:disabled) {
+  background: #f2cc7b;
+}
+
+body :is(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid #967022;
+  outline-offset: 2px;
+}

@@ -2,40 +2,25 @@
 module.exports = {
   content: ['./app/**/*.{js,jsx}', './components/**/*.{js,jsx}'],
   theme: {
-    // Every corner is square — no rounded edges anywhere in the app.
-    borderRadius: {
-      none: '0px',
-      sm: '0px',
-      DEFAULT: '0px',
-      md: '0px',
-      lg: '0px',
-      xl: '0px',
-      '2xl': '0px',
-      '3xl': '0px',
-      full: '0px',
-    },
     extend: {
-      fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
-        mono: ['JetBrains Mono', 'monospace'],
-      },
+      fontFamily: { sans: ['"Trebuchet MS"', 'Arial', 'sans-serif'] },
       colors: {
         ink: {
-          950: '#0f0f0f',
-          800: '#1c1c1e',
-          600: '#3a3a3c',
-          400: '#636366',
-          200: '#aeaeb2',
-          100: '#d1d1d6',
-          50:  '#f2f2f7',
+          950: '#202e25',
+          800: '#123d2c',
+          600: '#354b3d',
+          400: '#4b5d52',
+          200: '#8da597',
+          100: '#d6e0d5',
+          50:  '#fbfaf6',
         },
         forest: {
-          700: '#1a4731',
-          600: '#1e5c3f',
+          700: '#0c2f23',
+          600: '#123d2c',
           500: '#2d7a56',
           400: '#3d9970',
-          100: '#d1ead9',
-          50:  '#edf6ef',
+          100: '#d6e0d5',
+          50:  '#eaf0e8',
         },
         amber: {
           600: '#b45309',
