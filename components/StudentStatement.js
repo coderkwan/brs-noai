@@ -6,6 +6,7 @@ const money = value => `R${value.toFixed(2)}`
 
 export default function StudentStatement({ statement }) {
   const { student, generated, rows, totals } = statement
+  const unpriced = rows.filter(row=>row.book?.bookPrice == null)
   const kept = rows.filter(row=>row.requiresReturn === 0).length
   const nextDue = rows.filter(r=>r.status === 'active' && r.dueDate).map(r=>r.dueDate).sort()[0]
   return (
@@ -28,19 +29,15 @@ export default function StudentStatement({ statement }) {
           <p className="text-sm text-ink-600">{rows.length} issued · {totals.active} still out · {rows.length - totals.active - kept} returned{kept > 0 && ` · ${kept} to keep`}</p>
         </div>
         <div className="text-right">
-          <p className="text-sm">Amount owed before payments</p>
-          <strong className="text-2xl text-forest-700">{money(totals.amount)}</strong>
+          <p className="text-sm">Total book value</p>
+          <strong className="text-2xl text-forest-700">{money(totals.bookValue)}</strong>
         </div>
       </div>
       <StudentBooksTable rows={rows} totals={totals} />
       {kept > 0 && <p className="mt-2 text-xs text-ink-600">N/A · No return required</p>}
-      {rows.some(r=>r.missingPrice) && <p className="mt-3 text-sm font-bold text-amber-600">
-        Incomplete total. Missing prices for overdue copies {rows.filter(r=>r.missingPrice).map(r=>r.copyCode).join(', ')}.
+      {unpriced.length > 0 && <p className="mt-3 text-sm font-bold text-amber-600">
+        Book value excludes copies with missing prices ({unpriced.map(r=>r.copyCode).join(', ')}).
       </p>}
-      <p className="mt-4 text-xs text-ink-600">
-        Books are issued free. Overdue books incur their inventory price plus late fees. Returning a book removes its price and stops further late fees.
-        Payments are not tracked here. Deduct any payments already made.
-      </p>
     </article>
   )
 }

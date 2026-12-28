@@ -31,7 +31,10 @@ export default function StudentBooksTable({ rows, totals }) {
               <td className="p-2">{r.book?.isbn || '—'}</td>
               <td className="p-2 font-semibold">{r.book?.title || 'Title unavailable'}</td>
               <td className="p-2">{r.book?.author || '—'}</td>
-              <td className="p-2 whitespace-nowrap">{r.checkoutDate?.slice(0, 10) || '—'}</td>
+              <td className="p-2 whitespace-nowrap">
+                {r.checkoutDate?.slice(0, 10) || '—'}
+                <span className="block text-ink-600">{r.checkoutDate?.slice(11) || 'Time unknown'}</span>
+              </td>
               <td className="p-2">{r.requiresReturn === 0 ? 'N/A' : r.status === 'returned' ? 'Yes' : r.days > 0 ? 'No · Overdue' : 'No'}</td>
               <td className="p-2 text-right whitespace-nowrap">{money(r.book?.bookPrice)}</td>
             </tr>
@@ -40,7 +43,8 @@ export default function StudentBooksTable({ rows, totals }) {
         </tbody>
         <tbody className="border-t-2 border-forest-600 font-bold">
           <tr>
-            <th scope="row" colSpan={7}>Late fees {money(totals.late)} · Unreturned books {money(totals.replacement)} · Total {money(totals.amount)}</th>
+            <th scope="row" colSpan={6} className="p-2 text-right">Total book value</th>
+            <td className="p-2 text-right whitespace-nowrap">{money(totals.bookValue)}</td>
           </tr>
         </tbody>
       </table>
