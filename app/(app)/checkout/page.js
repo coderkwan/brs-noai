@@ -19,7 +19,11 @@ export default function CheckoutPage() {
   const [loading, setLoading] = useState(false)
 
   const q = query.trim()
-  const search = useRecords(q && !studentId ? '/api/students' : null,8)
+  const [classFilter, setClassFilter] = useState('')
+  const {data: grades, busy: loadingClasses} = useRead('/api/students?grades=1')
+  const browsing = !studentId && Boolean(q || classFilter)
+  const studentPath = classFilter ? '/api/students?' + classFilter : '/api/students'
+  const search = useRecords(browsing ? studentPath : null,8)
   const matches = search.items
   const [revision, setRevision] = useState(0)
   const {data: history, busy} = useRead(studentId ?
@@ -100,10 +104,32 @@ export default function CheckoutPage() {
 
           <form onSubmit={handleCheckout} className="space-y-3">
             <div>
-              <label className="block text-xs text-ink-400 mb-1">Student</label>
+              <label htmlFor="checkout-class" className="block text-xs text-ink-400 mb-1">Class</label>
+              <select id="checkout-class" value={classFilter} disabled={loading || loadingClasses}
+                onChange={e => {
+                  setClassFilter(e.target.value)
+                  handleQueryChange('')
+                }}
+                className="w-full px-3 py-2 text-sm bg-ink-50 border border-ink-100 rounded-lg">
+                <option value="">All classes</option>
+                {grades?.flatMap(group => group.classes.map(([label,count]) => (
+                  <option key={label} value={'section='+encodeURIComponent(label)}>
+                    {label || 'Unassigned'} ({count})
+                  </option>
+                )))}
+              </select>
+              {!loadingClasses && !grades && <p role="status" className="text-xs mt-1">Classes unavailable. Search all students below.</p>}
+            </div>
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label htmlFor="checkout-student" className="text-xs text-ink-400">Student</label>
+                {studentId && <button type="button" disabled={loading} className="text-xs text-forest-700 underline"
+                  onClick={()=>handleQueryChange('')}>Change student</button>}
+              </div>
               <input
                 disabled={loading}
-                type="text"
+                id="checkout-student"
+                type="search"
                 value={query}
                 onChange={e => handleQueryChange(e.target.value)}
                 placeholder="Search name, PIN or student ID…"
@@ -128,7 +154,10 @@ export default function CheckoutPage() {
               )}
 
               {search.busy && <p role="status">Searching…</p>}
-              {q && !studentId && search.data && matches.length === 0 && (
+              {browsing && !search.busy && !search.data && <p role="alert" className="text-xs mt-1">
+                Could not load students. <button type="button" className="underline" onClick={search.refresh}>Retry</button>
+              </p>}
+              {browsing && search.data && matches.length === 0 && (
                 <p className="mt-1 text-xs text-ink-400">No students found.</p>
               )}
             </div>
