@@ -1,3 +1,4 @@
+import { pageOptions } from '@/lib/pages.mjs'
 import { api, readBody } from '@/lib/api'
 import { checkApiSession } from '@/lib/guard'
 import { getDatabase } from '@/lib/db'
@@ -7,9 +8,10 @@ export const GET = api(async (request) => {
   if (response) return response
   const db = await getDatabase()
   const { searchParams } = new URL(request.url)
-  const query = searchParams.get('q')
-  const books = query ? await db.searchBooks({ query }) : await db.listBooks()
-  return Response.json(books)
+  const options = pageOptions(searchParams)
+  const code = searchParams.get('code')?.trim()
+  if (code) return Response.json({ copy: await db.copyInfo(code) })
+  return Response.json(await db.bookPage(options))
 })
 
 export const POST = api(async (request) => {

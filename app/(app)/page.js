@@ -37,7 +37,7 @@ export default function Dashboard() {
   const [report, setReport] = useState(null)
 
   useEffect(() => {
-    readRecords('/api/report').then(data => { if (data) setReport(data) })
+    readRecords('/api/report').then(data => { setReport(data || false) })
   }, [])
 
   return (
@@ -48,6 +48,8 @@ export default function Dashboard() {
         <p className="text-sm text-ink-400 mt-2">Overview of your bookshop rental system</p>
       </div>
 
+      {report === null && <p role="status">Loading totals…</p>}
+      {report === false && <p role="alert">Totals unavailable. Reload to try again.</p>}
       {/* Figures */}
       <div className="grid grid-cols-3 gap-4">
         <StatCard label="Total books" value={report ? report.totalBooks : '—'} />
@@ -77,7 +79,8 @@ export default function Dashboard() {
       {report && report.overdueRentals.length > 0 && (
         <div className="bg-white border border-rose-100 overflow-hidden">
           <div className="px-5 py-3 bg-rose-50 border-b border-rose-100">
-            <p className="text-sm font-medium text-rose-600">Overdue books ({report.overdueRentals.length})</p>
+            <p className="text-sm font-medium text-rose-600">Overdue books ({report.overdueCount})</p>
+            {report.overdueCount > 10 && <Link className="text-sm underline" href="/rentals?overdue=1">Showing the 10 oldest. View all overdue loans</Link>}
           </div>
           <table className="w-full text-sm">
             <thead>

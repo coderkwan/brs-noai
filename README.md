@@ -50,3 +50,14 @@ If school records disappear, stop the app immediately and check the working dire
 
 Backups are manual and cover records only. Store credentials separately.
 Run `npm test` for a recovery rehearsal in an isolated temporary directory.
+
+## Search, scans and performance
+
+Run `npm run db:setup` when upgrading an existing database to install the indexes.
+Student, inventory and rental list endpoints return `{items,total}`. Use `page` (starts at 1), `size` (default 25, maximum 200) and `q` (search). Student history adds student details and the outstanding late fee total across all pages. Book details show 24 copies per page.
+
+Use a keyboard-style barcode or QR scanner in the copy field. Copy codes are case-sensitive and must identify an individual copy. ISBN identifies a title. Checkout and returns recheck availability on submission. The preview is informational.
+
+The dashboard shows the oldest ten overdue loans with totals across all records. Reports fetch batches of 200 and assemble the complete file in the browser. For reconciliation, pause edits during export because separate pages can reflect different moments.
+
+The Turso transport allows 10 seconds per network request. The browser allows 30 seconds per API request. A timeout can occur after a write has succeeded. Refresh and check the student history and stock before submitting again.

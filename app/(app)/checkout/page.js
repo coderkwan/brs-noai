@@ -1,30 +1,21 @@
 // app/checkout/page.js
 'use client'
-import { readRecords, submit } from '@/lib/client'
-import { useEffect, useState, useRef } from 'react'
+import { useRecords, Controls, ScanPreview } from '@/components/Records'
+import { submit } from '@/lib/client'
+import { useState } from 'react'
 
 export default function CheckoutPage() {
-  const [students, setStudents] = useState([])
   const [studentId, setStudentId] = useState('')
   const [query, setQuery] = useState('')
   const [code, setCode] = useState('')
-  const [history, setHistory] = useState(null)
   const [result, setResult] = useState(null)
   const [loading, setLoading] = useState(false)
 
-  useEffect(() => {
-    readRecords('/api/students').then(data => { if (data) setStudents(data) })
-  }, [])
-
-  const historyRequest = useRef(0)
-  async function loadHistory(id) {
-    const request = ++historyRequest.current
-    setHistory(null)
-    if (!id) return setHistory(null)
-    const data = await readRecords(`/api/students?id=${encodeURIComponent(id)}`)
-    if (!data || request !== historyRequest.current) return
-    setHistory(data.ok ? data : null)
-  }
+  const q = query.trim()
+  const search = useRecords(q && !studentId ? '/api/students' : null,8)
+  const matches = search.items
+  const loans = useRecords(studentId ? '/api/students?id='+encodeURIComponent(studentId) : null)
+  const history = loans.data
 
   async function handleCheckout(e) {
     e.preventDefault()
@@ -34,13 +25,14 @@ export default function CheckoutPage() {
     const data = await submit('/api/checkout', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ studentId, code }),
+      body: JSON.stringify({ studentId, code: code.trim() }),
     })
     setLoading(false)
     setResult(data)
     if (data.ok) {
       setCode('')
-      loadHistory(studentId)
+      loans.go(1)
+      loans.refresh()
     }
   }
 
@@ -48,25 +40,16 @@ export default function CheckoutPage() {
   function selectStudent(student) {
     setStudentId(student.id)
     setQuery(student.name)
-    loadHistory(student.id)
+    loans.go(1)
     setResult(null)
   }
 
   // Teacher edited the search box, so any previous selection is no longer valid
   function handleQueryChange(value) {
-    historyRequest.current++
+    search.search(value)
     setQuery(value)
     setStudentId('')
-    setHistory(null)
   }
-
-  // Filter the loaded students by name or ID (only while typing, max 8 shown)
-  const q = query.trim().toLowerCase()
-  const matches = (q && !studentId)
-    ? students
-        .filter(s => s.name.toLowerCase().includes(q) || s.id.toLowerCase().includes(q))
-        .slice(0, 8)
-    : []
 
   return (
     <div className="space-y-8">
@@ -100,6 +83,7 @@ export default function CheckoutPage() {
                 className="w-full px-3 py-2 text-sm bg-ink-50 border border-ink-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-forest-400 placeholder:text-ink-300"
               />
 
+              {search.total > search.size && <Controls list={search} disabled={loading} />}
               {matches.length > 0 && (
                 <ul className="mt-1 border border-ink-100 rounded-lg divide-y divide-ink-50 overflow-hidden">
                   {matches.map(s => (
@@ -116,25 +100,27 @@ export default function CheckoutPage() {
                 </ul>
               )}
 
-              {q && !studentId && matches.length === 0 && (
+              {search.busy && <p role="status">Searching…</p>}
+              {q && !studentId && search.data && matches.length === 0 && (
                 <p className="mt-1 text-xs text-ink-400">No students found.</p>
               )}
             </div>
             <div>
-              <label className="block text-xs text-ink-400 mb-1">Book QR code</label>
+              <label className="block text-xs text-ink-400 mb-1">Barcode or QR code</label>
               <input
                 disabled={loading}
                 type="text"
                 value={code}
                 onChange={e => setCode(e.target.value)}
-                placeholder="Scan or enter the book's QR code"
+                placeholder="Scan or enter a copy code"
                 required
                 className="w-full px-3 py-2 text-sm bg-ink-50 border border-ink-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-forest-400 font-mono placeholder:text-ink-300 placeholder:font-sans"
               />
+              <ScanPreview code={code} />
             </div>
             <button
               type="submit"
-              disabled={loading || !studentId || !code}
+              disabled={loading || !studentId || !code.trim()}
               className="w-full py-2.5 bg-forest-600 text-white text-sm font-medium rounded-xl hover:bg-forest-700 disabled:opacity-50 transition-colors"
             >
               {loading ? 'Processing…' : 'Check out book'}
@@ -144,7 +130,8 @@ export default function CheckoutPage() {
 
         {/* Student history panel */}
         <div>
-          {!history && (
+          {studentId && <Controls list={loans} disabled={loading} />}
+          {!studentId && (
             <div className="bg-ink-50 border border-ink-100 rounded-2xl p-8 text-center">
               <p className="text-sm text-ink-400">Select a student to see their rental history.</p>
             </div>
@@ -162,7 +149,7 @@ export default function CheckoutPage() {
                   </span>
                 )}
               </div>
-              {history.rentals.length === 0 ? (
+              {history.items.length === 0 ? (
                 <p className="text-sm text-ink-400 text-center py-8">No rental history.</p>
               ) : (
                 <table className="w-full text-sm">
@@ -174,7 +161,7 @@ export default function CheckoutPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-ink-50">
-                    {history.rentals.map(r => (
+                    {history.items.map(r => (
                       <tr key={r.id}>
                         <td className="px-5 py-3 font-medium text-ink-950">{r.book?.title}</td>
                         <td className="px-5 py-3 text-ink-400 text-xs">{r.checkoutDate}</td>

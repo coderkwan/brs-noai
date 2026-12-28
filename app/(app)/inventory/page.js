@@ -1,33 +1,20 @@
 // app/inventory/page.js
 'use client'
-import { readRecords, submit } from '@/lib/client'
+import { useRecords, Controls } from '@/components/Records'
+import { submit } from '@/lib/client'
 import Link from 'next/link'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 const CONDITIONS = ['New', 'Good', 'Fair', 'Poor']
 
 const EMPTY_FORM = { isbn: '', title: '', author: '', edition: '', condition: 'Good', startCode: '', quantity: '1' }
 
 export default function InventoryPage() {
-  const [books, setBooks] = useState([])
-  const [search, setSearch] = useState('')
+  const list = useRecords('/api/inventory')
+  const books = list.items
   const [form, setForm] = useState(EMPTY_FORM)
   const [msg, setMsg] = useState(null)
   const [loading, setLoading] = useState(false)
-
-  async function fetchBooks(q = '') {
-    const url = q ? `/api/inventory?q=${encodeURIComponent(q)}` : '/api/inventory'
-    const data = await readRecords(url)
-    if (!data) return
-    setBooks(data)
-  }
-
-  useEffect(() => { fetchBooks() }, [])
-
-  async function handleSearch(e) {
-    e.preventDefault()
-    fetchBooks(search)
-  }
 
   async function handleAdd(e) {
     e.preventDefault()
@@ -44,7 +31,7 @@ export default function InventoryPage() {
       const copies = `${data.added} ${data.added === 1 ? 'copy' : 'copies'}`
       setMsg({ type: 'success', text: data.created ? `"${data.book.title}" added with ${copies}.` : `Added ${copies} — ${data.book.available} now available.` })
       setForm(EMPTY_FORM)
-      fetchBooks()
+      list.refresh()
     } else {
       setMsg({ type: 'error', text: data.error })
     }
@@ -59,24 +46,14 @@ export default function InventoryPage() {
       <div className="grid xl:grid-cols-[minmax(0,1fr)_320px] gap-8 items-start">
         {/* Book list + search */}
         <div className="min-w-0 space-y-4">
-          <form onSubmit={handleSearch} className="flex gap-2">
-            <input
-              type="text"
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              placeholder="Search by ISBN, title, or author…"
-              className="flex-1 px-4 py-2.5 text-sm bg-white border border-ink-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-forest-400 focus:border-transparent placeholder:text-ink-300"
-            />
-            <button type="submit" className="px-4 py-2.5 bg-forest-600 text-white text-sm font-medium rounded-xl hover:bg-forest-700 transition-colors">Search</button>
-            {search && <button type="button" onClick={() => { setSearch(''); fetchBooks() }} className="px-4 py-2.5 border border-ink-100 text-sm rounded-xl hover:bg-ink-50 transition-colors">Clear</button>}
-          </form>
 
           <div className="bg-white border border-ink-100 rounded-2xl overflow-x-auto">
             <div className="px-3 py-3 border-b border-ink-50 bg-ink-50 flex items-center justify-between">
               <p className="text-xs font-medium text-ink-600 uppercase tracking-widest">Books</p>
-              <p className="text-xs text-ink-400">{books.length} result{books.length !== 1 ? 's' : ''}</p>
+
             </div>
-            {books.length === 0 ? (
+            <Controls list={list} placeholder="Search title, ISBN, author or copy code" disabled={loading} />
+          {!list.data ? null : books.length === 0 ? (
               <p className="text-sm text-ink-400 text-center py-12">No books found.</p>
             ) : (
               <table className="w-full text-sm">
@@ -133,7 +110,7 @@ export default function InventoryPage() {
             ].map(f => (
               <div key={f.name}>
                 <label className="block text-xs text-ink-400 mb-1">{f.label}</label>
-                <input
+                <input disabled={loading}
                   type={f.type || 'text'}
                   value={form[f.name]}
                   onChange={e => setForm(p => ({ ...p, [f.name]: e.target.value }))}
@@ -145,7 +122,7 @@ export default function InventoryPage() {
             ))}
             <div>
               <label className="block text-xs text-ink-400 mb-1">Condition</label>
-              <select
+              <select disabled={loading}
                 value={form.condition}
                 onChange={e => setForm(p => ({ ...p, condition: e.target.value }))}
                 className="w-full px-3 py-2 text-sm bg-ink-50 border border-ink-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-forest-400"
@@ -156,7 +133,7 @@ export default function InventoryPage() {
             <div className="grid grid-cols-[1fr_100px] gap-3">
               <div>
                 <label className="block text-xs text-ink-400 mb-1">QR code (first copy)</label>
-                <input
+                <input disabled={loading}
                   type="text"
                   value={form.startCode}
                   onChange={e => setForm(p => ({ ...p, startCode: e.target.value }))}
@@ -167,7 +144,7 @@ export default function InventoryPage() {
               </div>
               <div>
                 <label className="block text-xs text-ink-400 mb-1">Quantity</label>
-                <input
+                <input disabled={loading}
                   type="number"
                   min="1"
                   value={form.quantity}

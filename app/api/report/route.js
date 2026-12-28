@@ -6,5 +6,5 @@ export const GET = api(async () => {
   const { response } = await checkApiSession()
   if (response) return response
   const db = await getDatabase()
-  return Response.json(await db.generateReport())
+  return Response.json(await db.dashboard())
 })

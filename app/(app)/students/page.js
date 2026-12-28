@@ -1,24 +1,18 @@
 // app/students/page.js — Manage students (add, edit, remove)
 'use client'
-import { readRecords, submit } from '@/lib/client'
-import { useEffect, useState } from 'react'
+import { useRecords, Controls } from '@/components/Records'
+import { submit } from '@/lib/client'
+import { useState } from 'react'
 
 const EMPTY_FORM = { name: '', id: '' }
 
 export default function StudentsPage() {
-  const [students, setStudents] = useState([])
+  const list = useRecords('/api/students')
+  const students = list.items
   const [form, setForm] = useState(EMPTY_FORM)
   const [editingId, setEditingId] = useState(null) // original ID when editing, null when adding
   const [msg, setMsg] = useState(null)
   const [loading, setLoading] = useState(false)
-
-  async function fetchStudents() {
-    const data = await readRecords('/api/students')
-    if (!data) return
-    setStudents(data)
-  }
-
-  useEffect(() => { fetchStudents() }, [])
 
   // Switch the form back to "add" mode
   function startAdd() {
@@ -49,7 +43,7 @@ export default function StudentsPage() {
     if (data.ok) {
       setMsg({ type: 'success', text: isEdit ? `${data.student.name} updated.` : `${data.student.name} added.` })
       startAdd()
-      fetchStudents()
+      list.refresh()
     } else {
       setMsg({ type: 'error', text: data.error })
     }
@@ -63,7 +57,7 @@ export default function StudentsPage() {
     if (data.ok) {
       setMsg({ type: 'success', text: `${student.name} removed.` })
       if (editingId === student.id) startAdd()
-      fetchStudents()
+      list.refresh()
     } else {
       setMsg({ type: 'error', text: data.error })
     }
@@ -82,10 +76,11 @@ export default function StudentsPage() {
         <div className="bg-white border border-ink-100 rounded-2xl overflow-hidden">
           <div className="px-5 py-3 border-b border-ink-50 bg-ink-50 flex items-center justify-between">
             <p className="text-xs font-medium text-ink-600 uppercase tracking-widest">Students</p>
-            <p className="text-xs text-ink-400">{students.length} total</p>
+
           </div>
-          {students.length === 0 ? (
-            <p className="text-sm text-ink-400 text-center py-12">No students yet.</p>
+          <Controls list={list} placeholder="Search name or ID" disabled={loading} />
+          {!list.data ? null : students.length === 0 ? (
+            <p className="text-sm text-ink-400 text-center py-12">No matching students.</p>
           ) : (
             <table className="w-full text-sm">
               <thead>
@@ -102,7 +97,7 @@ export default function StudentsPage() {
                     <td className="px-5 py-3 font-mono text-xs text-ink-400">{s.id}</td>
                     <td className="px-5 py-3 text-right whitespace-nowrap">
                       <button
-                        onClick={() => startEdit(s)}
+                        disabled={loading} onClick={() => startEdit(s)}
                         className="text-xs font-medium text-forest-600 hover:text-forest-700"
                       >
                         Edit
@@ -132,7 +127,7 @@ export default function StudentsPage() {
           <form onSubmit={handleSubmit} className="space-y-3">
             <div>
               <label className="block text-xs text-ink-400 mb-1">Full name</label>
-              <input
+              <input disabled={loading}
                 type="text"
                 value={form.name}
                 onChange={e => setForm(p => ({ ...p, name: e.target.value }))}
@@ -143,7 +138,7 @@ export default function StudentsPage() {
             </div>
             <div>
               <label className="block text-xs text-ink-400 mb-1">ID number (digits only)</label>
-              <input
+              <input disabled={loading}
                 type="text"
                 value={form.id}
                 onChange={e => setForm(p => ({ ...p, id: e.target.value }))}
@@ -162,7 +157,7 @@ export default function StudentsPage() {
             {editingId && (
               <button
                 type="button"
-                onClick={startAdd}
+                disabled={loading} onClick={startAdd}
                 className="w-full py-2 border border-ink-100 text-sm rounded-xl hover:bg-ink-50 transition-colors"
               >
                 Cancel

@@ -1,6 +1,6 @@
 // app/reports/page.js
 'use client'
-import { readRecords } from '@/lib/client'
+import { readExport } from '@/lib/client'
 import { today } from '@/lib/rules.mjs'
 import { useState } from 'react'
 
@@ -19,11 +19,10 @@ function downloadCSV(filename, columns, rows) {
 
 // Opens a printable table in a new tab and triggers the browser's print
 // dialog, where the user picks "Save as PDF". No PDF library needed.
-function downloadPDF(title, columns, rows) {
+function downloadPDF(win, title, columns, rows) {
   const escape = v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   const headerRow = columns.map(c => `<th>${escape(c)}</th>`).join('')
   const bodyRows = rows.map(row => `<tr>${row.map(c => `<td>${escape(c)}</td>`).join('')}</tr>`).join('')
-  const win = window.open('', '_blank')
   win.document.write(`
     <html>
       <head>
@@ -44,8 +43,8 @@ function downloadPDF(title, columns, rows) {
       </body>
     </html>
   `)
-  win.document.close()
   win.onload = () => win.print()
+  win.document.close()
 }
 
 const REPORTS = [
@@ -55,7 +54,7 @@ const REPORTS = [
     desc: 'All books and current stock levels',
     columns: ['ISBN', 'Title', 'Author', 'Edition', 'Quantity', 'Available'],
     async rows() {
-      const books = await readRecords('/api/inventory')
+      const books = await readExport('/api/inventory?summary=1')
       if (!books) return
       return books.map(b => [b.isbn, b.title, b.author, b.edition, b.quantity, b.available])
     },
@@ -66,7 +65,7 @@ const REPORTS = [
     desc: 'Registered students',
     columns: ['ID', 'Name', 'Grade'],
     async rows() {
-      const students = await readRecords('/api/students')
+      const students = await readExport('/api/students')
       if (!students) return
       return students.map(s => [s.id, s.name, s.grade || ''])
     },
@@ -77,7 +76,7 @@ const REPORTS = [
     desc: 'Every checkout, on loan or returned',
     columns: ['Student', 'Book', 'Checkout date', 'Due date', 'Return date', 'Status', 'Late fee', 'Damage fee'],
     async rows() {
-      const rentals = await readRecords('/api/rentals?all=1')
+      const rentals = await readExport('/api/rentals?all=1')
       if (!rentals) return
       return rentals.map(r => [
         r.student?.name, r.book?.title, r.checkoutDate, r.dueDate,
@@ -91,9 +90,9 @@ const REPORTS = [
     desc: 'Books currently overdue',
     columns: ['Student', 'Book', 'Due date', 'Days overdue', 'Fine accrued'],
     async rows() {
-      const report = await readRecords('/api/report')
+      const report = await readExport('/api/rentals?overdue=1')
       if (!report) return
-      return report.overdueRentals.map(r => [
+      return report.map(r => [
         r.student?.name, r.book?.title, r.dueDate, r.overdueDays, r.fineAccrued.toFixed(2),
       ])
     },
@@ -104,16 +103,20 @@ export default function ReportsPage() {
   const [generatingId, setGeneratingId] = useState(null)
 
   async function handleGenerate(report, format) {
+    if (generatingId) return
+    const win = format === 'pdf' ? window.open('', '_blank') : null
+    if (format === 'pdf' && !win) return window.alert('Allow popups to print the report.')
     setGeneratingId(report.id)
     try {
       const rows = await report.rows()
-      if (!rows) return
+      if (!rows) return win?.close()
       if (format === 'csv') {
         downloadCSV(`${report.id}-${today()}.csv`, report.columns, rows)
       } else {
-        downloadPDF(report.title, report.columns, rows)
+        downloadPDF(win, report.title, report.columns, rows)
       }
     } catch {
+      win?.close()
       window.alert('Could not generate the report. Check popup permissions and retry.')
     } finally {
       setGeneratingId(null)
@@ -132,19 +135,20 @@ export default function ReportsPage() {
           <div key={report.id} className="bg-white border border-ink-100 p-5 flex items-start justify-between gap-4">
             <div>
               <p className="font-medium text-sm text-ink-950">{report.title}</p>
+              {generatingId === report.id && <span role="status">Preparing report…</span>}
               <p className="text-xs text-ink-400 mt-0.5">{report.desc}</p>
             </div>
             <div className="shrink-0 flex gap-2">
               <button
                 onClick={() => handleGenerate(report, 'csv')}
-                disabled={generatingId === report.id}
+                disabled={Boolean(generatingId)}
                 className="px-4 py-2 bg-forest-600 text-white text-sm font-medium hover:bg-forest-700 disabled:opacity-50 transition-colors"
               >
                 CSV
               </button>
               <button
                 onClick={() => handleGenerate(report, 'pdf')}
-                disabled={generatingId === report.id}
+                disabled={Boolean(generatingId)}
                 className="px-4 py-2 border border-ink-100 text-ink-950 text-sm font-medium hover:bg-ink-50 disabled:opacity-50 transition-colors"
               >
                 PDF

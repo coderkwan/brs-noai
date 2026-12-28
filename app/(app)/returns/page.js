@@ -1,24 +1,18 @@
 // app/returns/page.js
 'use client'
-import { readRecords, submit } from '@/lib/client'
-import { useEffect, useState } from 'react'
+import { useRecords, Controls, ScanPreview } from '@/components/Records'
+import { submit } from '@/lib/client'
+import { useState } from 'react'
 
 const CONDITIONS = ['New', 'Good', 'Fair', 'Poor']
 
 export default function ReturnsPage() {
-  const [rentals, setRentals] = useState([])
+  const list = useRecords('/api/rentals')
+  const rentals = list.items
   const [code, setCode] = useState('')
   const [returnCondition, setReturnCondition] = useState('Good')
   const [result, setResult] = useState(null)
   const [loading, setLoading] = useState(false)
-
-  async function fetchRentals() {
-    const data = await readRecords('/api/rentals')
-    if (!data) return
-    setRentals(data)
-  }
-
-  useEffect(() => { fetchRentals() }, [])
 
   async function handleCheckin(e) {
     e.preventDefault()
@@ -28,13 +22,13 @@ export default function ReturnsPage() {
     const data = await submit('/api/checkin', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ code, returnCondition }),
+      body: JSON.stringify({ code: code.trim(), returnCondition }),
     })
     setLoading(false)
     setResult(data)
     if (data.ok) {
       setCode('')
-      fetchRentals()
+      list.refresh()
     }
   }
 
@@ -71,20 +65,21 @@ export default function ReturnsPage() {
 
             <form onSubmit={handleCheckin} className="space-y-3">
               <div>
-                <label className="block text-xs text-ink-400 mb-1">Book QR code</label>
-                <input
+                <label className="block text-xs text-ink-400 mb-1">Barcode or QR code</label>
+                <input disabled={loading}
                   type="text"
                   value={code}
                   onChange={e => setCode(e.target.value)}
-                  placeholder="Scan or enter the book's QR code"
+                  placeholder="Scan or enter a copy code"
                   required
                   className="w-full px-3 py-2 text-sm bg-ink-50 border border-ink-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-forest-400 font-mono placeholder:text-ink-300 placeholder:font-sans"
                 />
+                <ScanPreview code={code} />
                 <p className="text-xs text-ink-400 mt-1">Scan the QR code, or click a row on the right.</p>
               </div>
               <div>
                 <label className="block text-xs text-ink-400 mb-1">Return condition</label>
-                <select
+                <select disabled={loading}
                   value={returnCondition}
                   onChange={e => setReturnCondition(e.target.value)}
                   className="w-full px-3 py-2 text-sm bg-ink-50 border border-ink-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-forest-400"
@@ -94,7 +89,7 @@ export default function ReturnsPage() {
               </div>
               <button
                 type="submit"
-                disabled={loading || !code}
+                disabled={loading || !code.trim()}
                 className="w-full py-2.5 bg-forest-600 text-white text-sm font-medium rounded-xl hover:bg-forest-700 disabled:opacity-50 transition-colors"
               >
                 {loading ? 'Processing…' : 'Check in book'}
@@ -113,10 +108,11 @@ export default function ReturnsPage() {
         <div className="bg-white border border-ink-100 rounded-2xl overflow-hidden">
           <div className="px-5 py-3 border-b border-ink-50 bg-ink-50 flex items-center justify-between">
             <p className="text-xs font-medium text-ink-600 uppercase tracking-widest">Active rentals</p>
-            <p className="text-xs text-ink-400">{rentals.length} active</p>
+
           </div>
-          {rentals.length === 0 ? (
-            <p className="text-sm text-ink-400 text-center py-12">No active rentals.</p>
+          <Controls list={list} placeholder="Search student, title or copy code" disabled={loading} />
+          {!list.data ? null : rentals.length === 0 ? (
+            <p className="text-sm text-ink-400 text-center py-12">No matching active rentals.</p>
           ) : (
             <table className="w-full text-sm">
               <thead>
@@ -132,7 +128,7 @@ export default function ReturnsPage() {
                   return (
                     <tr
                       key={r.id}
-                      onClick={() => setCode(r.copyCode)}
+                      onClick={() => !loading && setCode(r.copyCode)}
                       className={`cursor-pointer hover:bg-ink-50 transition-colors ${code === r.copyCode ? 'bg-forest-50' : ''}`}
                     >
                       <td className="px-5 py-3 font-mono text-xs text-ink-600">{r.id}</td>

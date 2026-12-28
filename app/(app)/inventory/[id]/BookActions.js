@@ -59,7 +59,7 @@ export default function BookActions({ id, quantity, ...book }) {
             Object.entries({ title: 'Title', author: 'Author', isbn: 'ISBN', edition: 'Edition' }).map(([key, label]) => (
               <label key={key} className="block">
                 {label}
-                <input name={key} defaultValue={book[key] ?? ''} required={key === 'title' || key === 'isbn'}
+                <input disabled={busy} name={key} defaultValue={book[key] ?? ''} required={key === 'title' || key === 'isbn'}
                   className="block w-full mt-1 border border-ink-100 p-2 focus:outline-forest-600" />
               </label>
             ))

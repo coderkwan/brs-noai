@@ -1,30 +1,29 @@
 // app/rentals/page.js — Active rentals
 'use client'
-import { readRecords } from '@/lib/client'
-import { useEffect, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
+import { useRecords, Controls } from '@/components/Records'
 
 export default function RentalsPage() {
-  const [rentals, setRentals] = useState([])
-
-  useEffect(() => {
-    readRecords('/api/rentals').then(data => { if (data) setRentals(data) })
-  }, [])
+  const overdue = useSearchParams().get('overdue') === '1'
+  const list = useRecords(overdue ? '/api/rentals?overdue=1' : '/api/rentals')
+  const rentals = list.items
 
   return (
     <div className="space-y-8">
       <div>
         <p className="text-xs font-medium text-forest-600 uppercase tracking-widest mb-1">Active rentals</p>
-        <h1 className="text-2xl font-semibold text-ink-950 tracking-tight">Active rentals</h1>
+        <h1 className="text-2xl font-semibold text-ink-950 tracking-tight">{overdue ? 'Overdue rentals' : 'Active rentals'}</h1>
         <p className="text-ink-400 text-sm mt-1">Books currently checked out to students.</p>
       </div>
 
       <div className="bg-white border border-ink-100 rounded-2xl overflow-hidden">
         <div className="px-5 py-3 border-b border-ink-50 bg-ink-50 flex items-center justify-between">
           <p className="text-xs font-medium text-ink-600 uppercase tracking-widest">Currently out</p>
-          <p className="text-xs text-ink-400">{rentals.length} active</p>
+
         </div>
-        {rentals.length === 0 ? (
-          <p className="text-sm text-ink-400 text-center py-12">No active rentals.</p>
+        <Controls list={list} placeholder="Search student, title or copy code" />
+          {!list.data ? null : rentals.length === 0 ? (
+          <p className="text-sm text-ink-400 text-center py-12">No matching active rentals.</p>
         ) : (
           <table className="w-full text-sm">
             <thead>

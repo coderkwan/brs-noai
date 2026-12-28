@@ -5,20 +5,22 @@ import { getDatabase } from '@/lib/db'
 import BookActions from './BookActions'
 import Copies from './Copies'
 
-export default async function BookPage({ params }) {
+export default async function BookPage({ params, searchParams }) {
   await requireSession()
   const { id } = await params
   const db = await getDatabase()
-  const book = await db.bookDetails(id)
-  if (!book) notFound()
+  const requested = Number((await searchParams).page)
+  const page = Number.isSafeInteger(requested) && requested>0 && requested<=10000000 ? requested : 1
+  const book = await db.bookDetails(id,page)
+  if (!book || (page>1 && !book.copies.length)) notFound()
 
-  const available = book.copies.filter(copy => copy.status === 'available').length
+  const available = book.available
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link href="/inventory" className="text-sm text-forest-700 hover:underline">← Back to inventory</Link>
         <BookActions id={id} title={book.title} isbn={book.isbn} author={book.author}
-          edition={book.edition} quantity={book.copies.length} />
+          edition={book.edition} quantity={book.quantity} />
       </div>
       <header>
         <h1 className="text-2xl font-semibold text-ink-950 tracking-tight">{book.title}</h1>
@@ -29,7 +31,7 @@ export default async function BookPage({ params }) {
           ['ISBN', book.isbn],
           ['Edition', book.edition || '—'],
           ['Rental price', `R${book.rentalPrice.toFixed(2)}`],
-          ['Available', `${available} of ${book.copies.length}`],
+          ['Available', `${available} of ${book.quantity}`],
         ].map(([label, value]) => (
           <div key={label}>
             <dt className="text-ink-600">{label}</dt>
@@ -37,7 +39,7 @@ export default async function BookPage({ params }) {
           </div>
         ))}
       </dl>
-      <Copies copies={book.copies.map(({ code, condition, status }) => ({ code, condition, status }))} />
+      <Copies page={page} total={book.quantity} copies={book.copies.map(({ code, condition, status }) => ({ code, condition, status }))} />
     </div>
   )
 }
